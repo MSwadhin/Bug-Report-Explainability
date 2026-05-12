@@ -1,0 +1,17 @@
+{
+  "id": 1410086,
+  "summary": "Race condition when creating /var/log/sudo-io directory",
+  "status": "CLOSED",
+  "resolution": "ERRATA",
+  "severity": "low",
+  "priority": "low",
+  "component": [
+    "sudo"
+  ],
+  "description": "The problem seems also exists with RHEL-7 version of sudo. Please consider ot fix it.\n\n+++ This bug was initially created as a clone of Bug #1365156 +++\n\nDescription of problem:\nCustomer said that when enabling sudo I/O logging the first commands executed at the same time fails with message \"unable to mkdir\", i.e. \n\nAug  6 20:00:09 <HOSTNAME> sudo:   e6oper : unable to mkdir /var/log/sudo-io : File exists ; TTY=unknown ; PWD=/home/xxx ; USER=root ; COMMAND=/bin/su - ftpzpa --session-command -C /local/adapter/sstpat/tools/KACONSAP_I_01.sh Stop ProcessDown\nAug  6 20:00:09 <HOSTNAME> sudo:   e6oper : TTY=unknown ; PWD=/home/xxxx ; USER=root ; TSID=000001 ; COMMAND=/bin/su - ftpzpa --session-command -C /local/adapter/sstpat/tools/ECONSAP_I_01.sh Stop ProcessDown\n\n\nBased on the source code, two processes possibility getting to the following point at the same time:\n\n       if (stat(path, &sb) != 0) {\n            if (mkdir(path, S_IRWXU) != 0)\n                log_fatal(USE_ERRNO, _(\"unable to mkdir %s\"), path);\n\n(taken from plugins/sudoers/iolog.c).\n\nBoth processes verify that the directory doesn't exist, 1st process create the directory, the second process mkdir fails.",
+  "comments": [
+    "This will be fixed by the rebase in 7.4.",
+    "Since the problem described in this bug report should be\nresolved in a recent advisory, it has been closed with a\nresolution of ERRATA.\n\nFor information on the advisory, and where to find the updated\nfiles, follow the link below.\n\nIf the solution does not work for you, open a new bug report.\n\nhttps://access.redhat.com/errata/RHBA-2017:2017",
+    "Since the problem described in this bug report should be\nresolved in a recent advisory, it has been closed with a\nresolution of ERRATA.\n\nFor information on the advisory, and where to find the updated\nfiles, follow the link below.\n\nIf the solution does not work for you, open a new bug report.\n\nhttps://access.redhat.com/errata/RHBA-2017:2017"
+  ]
+}

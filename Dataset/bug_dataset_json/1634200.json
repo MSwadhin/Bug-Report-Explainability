@@ -1,0 +1,38 @@
+{
+  "bug_id": 1634200,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1634200,
+    "summary": "/bin/basename does not appear as provided by coreutils-single",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\n/bin/basename does not appear as provided by coreutils-single when querying the fedora repository. This causes installation of an rpm file (Oracle Java JDK8) to fail.\n\n\nVersion-Release number of selected component (if applicable):\ncoreutils-single-8.29-7.fc28.x86_64\n\nHow reproducible:\nAlways\n\nSteps to Reproduce:\n1. spin-up a fedora 28 container:\ndocker run -it --rm fedora:latest /bin/bash\n2. use the following commands:\n[root@a6cdd04a835c /]# rpm -q coreutils-single\ncoreutils-single-8.29-7.fc28.x86_64\n[root@a6cdd04a835c /]# ls -l /bin/basename  \n-r-xr-xr-x. 1 root root 55 May 29 16:33 /bin/basename\n[root@a6cdd04a835c /]# rpm -q --whatprovides /bin/basename\ncoreutils-single-8.29-7.fc28.x86_64\n[root@a6cdd04a835c /]# dnf repoquery --whatprovides /bin/basename\nLast metadata expiration check: 0:15:37 ago on Fri Sep 28 21:55:41 2018.\ncoreutils-0:8.29-5.fc28.x86_64\ncoreutils-0:8.29-7.fc28.x86_64\n\n\nActual results:\n/bin/basename is installed, and shows up in local rpm query, but does not show up in repoquery. That appears to be causing a dnf install of an .rpm file which requires /bin/basename to fail.\n\nExpected results:\nrepoquery should list coreutils-single as well.\n\nAdditional info:\n\nBy comparison, searching for /usr/bin/basename yields both coreutils and coreutils-single as candidates:\n\n[root@a6cdd04a835c /]# dnf repoquery --whatprovides /usr/bin/basename\nLast metadata expiration check: 0:19:26 ago on Fri Sep 28 21:55:41 2018.\ncoreutils-0:8.29-5.fc28.x86_64\ncoreutils-0:8.29-7.fc28.x86_64\ncoreutils-single-0:8.29-5.fc28.x86_64\ncoreutils-single-0:8.29-7.fc28.x86_64",
+    "comments": [
+      "Please report this bug to Oracle.  coreutils installs /usr/bin/basename since Fedora 17.  /bin/basename is only reachable via the /bin -> /usr/bin/ symlink.",
+      "This seems like a coreutils packaging bug to me, as it previously provided /bin/basename until now.\n\n\n$ rpm -qp --provides http://download.fedoraproject.org/pub/fedora/linux/updates/27/x86_64/Packages/c/coreutils-8.27-21.fc27.x86_64.rpm | grep basename\n/bin/basename\n\n\n$ rpm -qp --provides http://download.fedoraproject.org/pub/fedora/linux/updates/28/Everything/x86_64/Packages/c/coreutils-8.29-7.fc28.x86_64.rpm | grep basename\n/bin/basename\n\n\n$ rpm -qp --provides http://download.fedoraproject.org/pub/fedora/linux/updates/29/Everything/x86_64/Packages/c/coreutils-8.30-5.fc29.x86_64.rpm | grep basename | wc -l\n0",
+      "It was (intentionally) dropped in the following commit:\n\nhttps://src.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=e9599c82",
+      "*** Bug 1944688 has been marked as a duplicate of this bug. ***"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "The Fedora repository metadata does not correctly list /bin/basename as being provided by coreutils-single.\nThis mismatch causes dnf repoquery to miss coreutils-single as a provider.",
+      "factual_evidence": "Local query (rpm -q --whatprovides /bin/basename) shows coreutils-single provides it. But dnf repoquery --whatprovides /bin/basename only lists coreutils proving inconsistency between local RPM database and repository metadata.",
+      "conceptual_reasoning": "repoquery relies on repository metadata not the local installed package database. If metadata lacks proper file-to-package mapping, dependency resolution fails even when the file exists locally.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. spin-up a fedora 28 container:\ndocker run -it --rm fedora:latest /bin/bash\n2. use the following commands:\n[root@a6cdd04a835c /]# rpm -q coreutils-single\ncoreutils-single-8.29-7.fc28.x86_64\n[root@a6cdd04a835c /]# ls -l /bin/basename  \n-r-xr-xr-x. 1 root root 55 May 29 16:33 /bin/basename\n[root@a6cdd04a835c /]# rpm -q --whatprovides /bin/basename\ncoreutils-single-8.29-7.fc28.x86_64\n[root@a6cdd04a835c /]# dnf repoquery --whatprovides /bin/basename\nLast metadata expiration check: 0:15:37 ago on Fri Sep 28 21:55:41 2018.\ncoreutils-0:8.29-5.fc28.x86_64\ncoreutils-0:8.29-7.fc28.x86_64",
+      "input_test_case": "File: /bin/basename",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "bug_id": 1594812,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1594812,
+    "summary": "System language set and system default language mixed in an stderr output stream.",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "low",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem: System language set and system default language mixed in an stderr output stream.\n\nVersion-Release number of component: coreutils.x86_64 8.29-7.fc28\n\nActual results: \nTest case: Finnish as System language \u2013 Enter a non-existent path:\n$ ls -l /var/lib/libvirt/pictures/\nls: tiedostoa '/var/lib/libvirt/pictures/' ei voi k\u00e4sitell\u00e4: No such file or directory\n\nExpected results: No mixing of language. Otput uniform in Finnish when available.",
+    "comments": [
+      "Do you have glibc-langpack-fi installed ?",
+      "\u2013 No it wasn't; I expected it to be installed by default among the support for set langguage since system was installed with Finnish set as the system language. \n\n$ dnf list installed | grep glibc-langpack-fi\n[yk@localhost ~]$\n\nOnce installed:\n$ dnf list installed | egrep \"langpack-fi|langpacks-fi\"\nglibc-langpack-fi.x86_64                   2.27-19.fc28                @updates \nlibreoffice-langpack-fi.x86_64             1:6.0.4.2-4.fc28            @updates \n\nAt last it works as intended:\n$ ls -l /var/lib/libvirt/pictures/\nls: tiedostoa '/var/lib/libvirt/pictures/' ei voi k\u00e4sitell\u00e4: Tiedostoa tai hakemistoa ei ole",
+      "(In reply to ricky.tigg from comment #2)\n> \u2013 No it wasn't; I expected it to be installed by default among the support\n> for set langguage since system was installed with Finnish set as the system\n> language.\n\nDid you freshly install Fedora 28 or upgraded from an older release of Fedora?",
+      "Precisely since Bug 1592128, Comment 2, 'I expect system not to boot'...",
+      "I do not understand your answer.  If you upgraded from an older release of Fedora, it could be the reason for the missing glibc-langpack-fi package on your system.  See bug #1574222 for instance.\n\nAnyway, there is nothing wrong with the coreutils package, so closing..."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "Cannot be determined from the bug report",
+      "conceptual_reasoning": "Many Unix tools use gettext for translation but system error messages often come from libc and depend on locale support. If the program translates its own message but not the strerror output, mixed-language stderr output occurs.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Set system language to Finnish and run ls -l /var/lib/libvirt/pictures/ where the path does not exist.",
+      "input_test_case": "Finnish as System language \u2013 Enter a non-existent path:\n$ ls -l /var/lib/libvirt/pictures/\nls: tiedostoa '/var/lib/libvirt/pictures/' ei voi k\u00e4sitell\u00e4: No such file or directory",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "bug_id": 1783903,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1783903,
+    "summary": "Does coreutils really depend on ncurses?",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "It doesn't look like coreutils 8.31 depends on ncurses any longer. Is there a reason that it depends on ncurses? Could it be made a weak dependency?",
+    "comments": [
+      "/etc/profile.d/colorls.{csh,sh} use /usr/bin/tput which is installed by ncurses.  See bug #469277.\n\nYou can install coreutils-single instead of coreutils to get rid of ncurses as well as other unnecessary dependencies.",
+      "(In reply to Kamil Dudka from comment #1)\n> /etc/profile.d/colorls.{csh,sh} use /usr/bin/tput which is installed by\n> ncurses.  See bug #469277.\n> \n> You can install coreutils-single instead of coreutils to get rid of ncurses\n> as well as other unnecessary dependencies.\n\nOther than the profile.d/colorls.* what else doesn't coreutils-single provide?",
+      "All utils are compiled to a single binary (like busybox).\nsha*sum are slower as doesn't depend on openssl\nexpr/factor limited to machine width ints as doesn't depend on gmp",
+      "This was a question, not a bug of the coreutils package.  Closing..."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "legacy_extra": "Not a Bug"
+    }
+  ]
+}

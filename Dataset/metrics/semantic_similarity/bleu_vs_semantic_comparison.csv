@@ -1,0 +1,8 @@
+Field,N,BLEU-4,Semantic Sim,Agreement
+Root Cause,142,0.2439,0.3631,Moderate
+Factual Evidence,142,0.2677,0.4494,Moderate
+Conceptual Reasoning,142,0.1410,0.3250,Moderate
+Steps Of Reproduction,142,0.3471,0.4271,High
+Input Test Case,142,0.2816,0.3255,High
+Why Concurrent,142,0.7854,0.7884,High
+Overall,852,0.3445,0.4464,Moderate

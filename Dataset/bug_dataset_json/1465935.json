@@ -1,0 +1,25 @@
+{
+  "bug_id": 1465935,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1465935,
+    "summary": "Output resulted from sha256sum claims \"No such file or directory\", while the file in question is present.",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "high",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Created attachment 1292652\nThe verification by sha256sum of any ISO image file fails invariably.\n\nDescription of problem:\nThe verification by sha256sum of any ISO image file fails invariably.\n\nVersion-Release number of selected component (if applicable):\n8.27-5.fc26.x86_64\n\nHow reproducible:\nSteps to Reproduce:\n1. Move both one to another related downloaded official files to the same folder.\n2. Compute required command mentioned on site\u2019s url (https://fedoramagazine.org/verify-fedora-iso-file/) till the sha256sum command.\n\nActual results:\nOutput resulted from the function sha256sum claims \"No such file or directory\", while not only the very file is present at the correct location but also its related rights are sufficient enough (see attachment).\n\nExpected results:\nFunction sha256sum should return a viable message regarding the ISO image file in directory.\n\nAdditional info:\nComponent\u2019s identification resulted from:\n$ rpm -qf /usr/bin/sha256sum",
+    "comments": [
+      "Please prefer pasted text over binary images next times.\n\nRelative paths in the checksum file are resolved against your current directory, which in your case differs from the directory where the checksum file itself is stored.  So you can get around the problem by using 'cd' to change the current directory before running the sha256sum utility.\n\nYou can also consider using the --ignore-missing option of sha256sum in case you did not download all the files listed in the checksum file."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "bug_or_not": "not a bug"
+    }
+  ]
+}

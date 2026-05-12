@@ -1,0 +1,36 @@
+{
+  "bug_id": 1396064,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1396064,
+    "summary": "'who' command has blank output",
+    "status": "CLOSED",
+    "resolution": "DUPLICATE",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\n'who' command isn't returning the list of logged in users e.g.\n\nlnxd4bed99499df $ who\nlnxd4bed99499df $\n\nIf I run this on a PC with F21 installed then it returns a list of the users logged into the system e.g.\n\nlnxf04da2206406 $ who\ndxxxxx.txxxxx pts/0        2016-11-16 17:13 (:0)\ndxxxxx.txxxxx pts/3        2016-11-16 16:40 (:0)\ndxxxxx.txxxxx pts/5        2016-11-16 22:39 (:0)\njxxx.kxxxxxx pts/2        2016-11-17 11:49 (10.1.65.145)\n\n\nI posted about this on the Fedora Forums where someone said it's working on Fedora 25 but I don't have that installed as yet.\n\nVersion-Release number of selected component (if applicable):\ncoreutils-8.25-7.fc24.x86_64\n\nHow reproducible:\n\n\nSteps to Reproduce:\n1. Run the 'who' command\n2.\n3.\n\nActual results:\nBlank\n\nExpected results:\nList of logged in users.\n\nAdditional info:",
+    "comments": [
+      "\n\n*** This bug has been marked as a duplicate of bug 1396065 ***"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "root_cause": "The /var/run/utmp file does not contain any user process (login session) entries. The who(1) command reads login session data from /var/run/utmp by default, and since that file lacks user process entries, the output is blank. The root cause lies in sddm (the display manager in use) failing to write user login entries into /var/run/utmp upon graphical login.",
+      "factual_evidence": "In Comment 4 of Bug 1396065, the assignee Kamil Dudka examined the attached /var/run/utmp file with a debugger and confirmed that it only contained BOOT_TIME and RUN_LVL entries and no user process entries. The who(1) command itself was verified to be processing the file correctly. The component was therefore reassigned from coreutils to systemd, which owns /var/run/utmp. In Comment 9, the reporter confirmed that non-graphical logins (via console or SSH) worked correctly, narrowing the failure to the graphical login path. In Comment 10, the reporter identified sddm as the display manager running prior to login. In Comment 11, switching the display manager from sddm to gdm restored the expected who output, directly implicating sddm as the component failing to write user login records to /var/run/utmp.",
+      "conceptual_reasoning": "The utmp file is a system database that tracks currently logged-in users. Programs responsible for managing user sessions (such as display managers, login, sshd) are expected to write USER_PROCESS entries into /var/run/utmp when a user logs in and remove them on logout. The who(1) command simply reads these entries. If the display manager (in this case sddm) does not write USER_PROCESS entries upon a graphical login, then who(1) will correctly read an empty set of user sessions and produce no output. This is not a fault in who(1) or coreutils but in the session-managing component that omits the utmp write.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "Step 1: Use a Fedora 24 system with sddm as the display manager. \nStep 2: Log in to the system graphically via sddm. \nStep 3: Open a terminal and run the 'who' command.",
+      "input_test_case": "who'\n \n Expected: A list of currently logged-in users.\n Actual: Blank output.",
+      "is_bug_concurrent": 0,
+      "bug_or_not": "Bug",
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes, partially.",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

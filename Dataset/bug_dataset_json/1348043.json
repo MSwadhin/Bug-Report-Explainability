@@ -1,0 +1,39 @@
+{
+  "bug_id": 1348043,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1348043,
+    "summary": "post-script of coreutils-common cannot find mv command",
+    "status": "CLOSED",
+    "resolution": "RAWHIDE",
+    "severity": "medium",
+    "priority": "medium",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\n\n# dnf --installroot /tmp/hoge --releasever=25 --disablerepo=* \\\n      --enablerepo=rawhide install coreutils\n(snip)\n  Installing  : coreutils-common-8.25-8.fc25.x86_64  39/44\n/var/tmp/rpm-tmp.9sTgKX: line 3: /bin/mv: No such file or directory\n  Installing  : libkadm5-1.14.1-7.fc25.x86_64        40/44\n  Installing  : krb5-libs-1.14.1-7.fc25.x86_64       41/44\n  Installing  : openssl-libs-1:1.0.2h-1.fc25.x86_64  42/44\n  Installing  : coreutils-8.25-8.fc25.x86_64         43/44\n(snip)\n\nThis bug is introduced by\nhttp://pkgs.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=8236de4f4bb46d0145978c6c9abc4160240e82f0\n\nThe post-script of coreutils-common requires /bin/mv command,\nbut the command is provided by coreutils package.\nAnd coreutils package requires coreutils-common package...\nSo, a kind of 'circular dependency' occurs.\n\nVersion-Release number of selected component (if applicable):\n\ncoreutils-8.25-8.fc25.x86_64\n\nHow reproducible:\n\nalways.\n\nSteps to Reproduce:\n1. run the above command.\n2.\n3.\n\nActual results:\n\ninstall without error message.\n\nExpected results:\n\nshows the above error message.\n\nAdditional info:",
+    "comments": [
+      "Thanks for the report!\n\nI am able to reproduce it, will have a look how to fix it...",
+      "I have pushed a fix for this:\n\nhttp://pkgs.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=3b6df16a",
+      "thanks. works fine for me.",
+      "Thanks for confirmation!  Closing..."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "root_cause": "The root cause is a circular bootstrap dependency introduced by commit 8236de4f4bb46d0145978c6c9abc4160240e82f0 in the coreutils spec. The %post (post-install) scriptlet of the coreutils-common subpackage contains a call to /bin/mv. However, the mv binary is provided by the coreutils package, not coreutils-common. At the same time, coreutils depends on coreutils-common, meaning coreutils-common is installed before coreutils. When the %post scriptlet of coreutils-common runs immediately after its files are laid down, the coreutils package (which provides /bin/mv) has not yet been installed into the target root. As a result, /bin/mv is unavailable when the scriptlet executes, causing the error /bin/mv: No such file or directory.",
+      "factual_evidence": "The DNF install log provided by the reporter shows the exact sequence of events. coreutils-common-8.25-8.fc25.x86_64 is installed at step 39 of 44, at which point the %post scriptlet runs and immediately fails with /var/tmp/rpm-tmp.9sTgKX: line 3: /bin/mv: No such file or directory. The coreutils package itself is not installed until step 43 of 44, which is after the scriptlet has already run and failed. The reporter explicitly identifies the offending commit that introduced the mv call into the coreutils-common scriptlet and explains the circular dependency: coreutils-common needs mv (provided by coreutils), but coreutils depends on coreutils-common, so coreutils-common is always installed and its scriptlet runs before coreutils is available. The issue only manifests in an --installroot (clean chroot) scenario where no prior system tools exist in the target environment. Kamil Dudka confirmed he was able to reproduce it.",
+      "conceptual_reasoning": "In RPM packaging, when a transaction involves a chain of packages where package A depends on package B, the package manager installs them in dependency order: B first, then A. RPM executes each package's %post scriptlet immediately after that package's files are placed on disk, but before the next package in the transaction is installed. When coreutils-common has a scriptlet that invokes /bin/mv, and /bin/mv is provided only by coreutils (which depends on coreutils-common), a bootstrap ordering problem arises. During a fresh installation into an empty root (such as a container image build, Anaconda installation, or mock build environment using --installroot), there are no pre-existing system tools in the target root. So when the %post scriptlet of coreutils-common runs, the target root contains only the files just installed by coreutils-common, none of which include mv. The scriptlet fails because mv does not yet exist. The fix is to either remove the mv call from the coreutils-common scriptlet, replace it with a shell built-in or a construct that does not rely on external binaries, or restructure the scriptlet to avoid requiring tools that are not yet available at that point in the installation transaction.",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "Step 1: Run a DNF install of coreutils into a clean empty installroot (a directory with no pre-existing system packages) using the --installroot option.",
+      "input_test_case": "dnf --installroot /tmp/hoge --releasever=25 --disablerepo=* \\\n  --enablerepo=rawhide install coreutils\n \n Expected result: Installation completes without errors.\n Actual result: During installation of coreutils-common, the %post scriptlet fails with:\n \n /var/tmp/rpm-tmp.9sTgKX: line 3: /bin/mv: No such file or directory",
+      "is_bug_concurrent": 0,
+      "bug_or_not": "Bug",
+      "source_code_available_original": "Yes. The offending commit is identified as 8236de4f4bb46d0145978c6c9abc4160240e82f0 in the coreutils dist-git. The fix commit is 3b6df16a at http://pkgs.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=3b6df16a. Fixed package version: coreutils-8.25-9.fc25.",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": 1870385,
+  "summary": "date --date=\"2019-03-10 02:00:00\" +\"%s\" fails",
+  "status": "CLOSED",
+  "resolution": "NOTABUG",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Converting a date to seconds near daylight savings time start fails:\n\nblc@localhost /tmp>date --date=\"2019-03-10 01:23:45\" +\"%s\"\n1552209825\nblc@localhost /tmp>date --date=\"2019-03-10 02:23:45\" +\"%s\"\ndate: invalid date \u20182019-03-10 02:23:45\u2019\nblc@localhost /tmp>date --date=\"2019-03-10 03:23:45\" +\"%s\"\n1552213425\nblc@localhost /tmp>TZ=UTC date --date=\"2019-03-10 02:23:45\" +\"%s\"\n1552184625\n\nMy Time Zone is set to PDT (Los Angeles, United States)",
+  "comments": [
+    "This looks similar to a known issue of DST handling in date(1), previously reported as bug #1390462 and bug #1117519.",
+    "IMHO not even known issue - more not a bug - if during the day of DST change... it is listed in upstream FAQ - https://www.gnu.org/software/coreutils/faq/coreutils-faq.html#The-date-command-is-not-working-right_002e as the first item. When changing time forward in DST change, time switches from 2AM to 3AM instantly - thus 2:23:45 AM is invalid date in this day...",
+    "Good point.  If the specified date hits the DST time shift hole, it is really an invalid date, thus cannot be converted to seconds."
+  ]
+}

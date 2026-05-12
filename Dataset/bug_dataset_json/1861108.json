@@ -1,0 +1,29 @@
+{
+  "bug_id": 1861108,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1861108,
+    "summary": "RFE: make cp default to reflink=auto",
+    "status": "CLOSED",
+    "resolution": "RAWHIDE",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "It would be nice if cp defaults to reflink=auto, to go along with F33 feature:\nhttps://fedoraproject.org/wiki/Changes/BtrfsByDefault\n\nCurrent master uses reflink=auto\nhttps://github.com/coreutils/coreutils/blob/master/src/cp.c#L796\n\nRecent discussion\nhttps://lists.gnu.org/archive/html/bug-coreutils/2020-06/msg00031.html\n\nThe patch\nhttps://lists.gnu.org/archive/html/bug-coreutils/2020-06/msg00032.html\n\nThe commit: \"cp: default to COW\"\nhttp://git.savannah.gnu.org/cgit/coreutils.git/commit/?id=25725f9d41735d176d73a757430739fb71c7d043\n\n\nAdditional info:\n\nOn 6/25, four more commits show up for copy.c - I'm not certain if they should be applied as well.\nhttp://git.savannah.gnu.org/cgit/coreutils.git/log/",
+    "comments": [
+      "Thanks for the report!  I will pick the upstream commit that changes the default.  The other commits do not seem to be needed for this to work at first glance.",
+      "That single commit should suffice, and does seem appropriate given the change to BTRFS as the default",
+      "Yep, definitely not required, but nice to have. I'm not sure when coreutils 8.33 is planned, but looks like this change will be included in that version when it happens.",
+      "dist-git commit: https://src.fedoraproject.org/rpms/coreutils/c/5d08d14b",
+      "$ journalctl -b > journal.log\n$ cp journal.log journal2.log \n$ filefrag -v *log\nFilesystem type is: 9123683e\nFile size of journal2.log is 838227 (205 blocks of 4096 bytes)\n ext:     logical_offset:        physical_offset: length:   expected: flags:\n   0:        0..      31:    3792612..   3792643:     32:             encoded,shared\n   1:       32..      63:    3792616..   3792647:     32:    3792644: encoded,shared\n   2:       64..      95:    3793106..   3793137:     32:    3792648: encoded,shared\n   3:       96..     127:    3793110..   3793141:     32:    3793138: encoded,shared\n   4:      128..     159:    3577558..   3577589:     32:    3793142: encoded,shared\n   5:      160..     191:    3793114..   3793145:     32:    3577590: encoded,shared\n   6:      192..     204:    3793117..   3793129:     13:    3793146: last,encoded,shared,eof\njournal2.log: 7 extents found\nFile size of journal.log is 838227 (205 blocks of 4096 bytes)\n ext:     logical_offset:        physical_offset: length:   expected: flags:\n   0:        0..      31:    3792612..   3792643:     32:             encoded,shared\n   1:       32..      63:    3792616..   3792647:     32:    3792644: encoded,shared\n   2:       64..      95:    3793106..   3793137:     32:    3792648: encoded,shared\n   3:       96..     127:    3793110..   3793141:     32:    3793138: encoded,shared\n   4:      128..     159:    3577558..   3577589:     32:    3793142: encoded,shared\n   5:      160..     191:    3793114..   3793145:     32:    3577590: encoded,shared\n   6:      192..     204:    3793117..   3793129:     13:    3793146: last,encoded,shared,eof\njournal.log: 7 extents found\n$ \n\n\nLooks good to me."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "legacy_extra": "Not a Bug"
+    }
+  ]
+}

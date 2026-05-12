@@ -1,0 +1,16 @@
+{
+  "id": 1914537,
+  "summary": "`sort -n -u` does not work with IPv4 addresses",
+  "status": "CLOSED",
+  "resolution": "NOTABUG",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Created attachment 1745846\nCopy of Foo I used in my tests\n\nDescription of problem:\nThese two commands should provide identical results but do not:\n# sort -n -u < Foo > Bar\n# sort -n < Foo | uniq > Bar\n\nVersion-Release number of selected component (if applicable):\ncoreutils-8.32-12.fc33.x86_64\n\nHow reproducible:\n\n\nSteps to Reproduce:\n1. Take a file Foo, with a list of IPs, one per line, with duplicates\n2. sort -n -u < Foo > Bar\n3. sort -n  < Foo | uniq > Baz\n4. diff Bar Baz\n\nActual results:\n$?=1\nBar contains 8 lines\nBaz contains 16 lines\n\nExpected results:\n$?=0\nBar and Baz both contain 16 lines\n\nAdditional info:\nsort -n -u drops lines it should keep.",
+  "comments": [
+    "`sort -n -u` will not sort IPv4 addresses as you expect.  It just takes their first halves as floating point numbers.  If you need to sort IPv4 addresses lexicographically, you need to use something like this:\n\n$ sort -u -t '.' -k 1,1n -k 2,2n -k 3,3n -k 4,4n\n\nSee the example that sorts IPv4 address in sort documentation:\n\n    https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html",
+    "You might also consider abusing the version sort algorithm for this task:\n\n$ sort -u -V\n\nIt is easier to type when using an interactive shell but also less portable, compared to the solution mentioned in comment #1."
+  ]
+}

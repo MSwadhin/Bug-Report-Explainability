@@ -1,0 +1,51 @@
+{
+  "bug_id": 1365156,
+  "bug_link_value": 1365156.0,
+  "bug_report": {
+    "id": 1365156,
+    "summary": "Race condition when creating /var/log/sudo-io directory",
+    "status": "CLOSED",
+    "resolution": "ERRATA",
+    "severity": "low",
+    "priority": "unspecified",
+    "component": [
+      "sudo"
+    ],
+    "description": "Description of problem:\nCustomer said that when enabling sudo I/O logging the first commands executed at the same time fails with message \"unable to mkdir\", i.e. \n\nAug  6 20:00:09 <HOSTNAME> sudo:   e6oper : unable to mkdir /var/log/sudo-io : File exists ; TTY=unknown ; PWD=/home/xxx ; USER=root ; COMMAND=/bin/su - ftpzpa --session-command -C /local/adapter/sstpat/tools/KACONSAP_I_01.sh Stop ProcessDown\nAug  6 20:00:09 <HOSTNAME> sudo:   e6oper : TTY=unknown ; PWD=/home/xxxx ; USER=root ; TSID=000001 ; COMMAND=/bin/su - ftpzpa --session-command -C /local/adapter/sstpat/tools/ECONSAP_I_01.sh Stop ProcessDown\n\n\nBased on the source code, two processes possibility getting to the following point at the same time:\n\n       if (stat(path, &sb) != 0) {\n            if (mkdir(path, S_IRWXU) != 0)\n                log_fatal(USE_ERRNO, _(\"unable to mkdir %s\"), path);\n\n(taken from plugins/sudoers/iolog.c).\n\nBoth processes verify that the directory doesn't exist, 1st process create the directory, the second process mkdir fails.\n\n\nVersion-Release number of selected component (if applicable):\nsudo-1.8.6p3-24.el6.x86_64\n\nHow reproducible:\n\n\nSteps to Reproduce:\n1.\n2.\n3.\n\nActual results:\n\n\nExpected results:\n\n\nAdditional info:",
+    "comments": [
+      "Created attachment 1208161\nproposed patch",
+      "Since the problem described in this bug report should be\nresolved in a recent advisory, it has been closed with a\nresolution of ERRATA.\n\nFor information on the advisory, and where to find the updated\nfiles, follow the link below.\n\nIf the solution does not work for you, open a new bug report.\n\nhttps://rhn.redhat.com/errata/RHBA-2017-0704.html",
+      "> Steps to Reproduce:\n> 1.\n> 2.\n> 3.\n> \n\nCan you please share the steps to reproduce this issue?"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Masum",
+      "root_cause": "Race condition when creating the /var/log/sudo-io directory.",
+      "factual_evidence": "The report states: \"Based on the source code, two processes possibility getting to the following point at the same time: ... Both processes verify that the directory doesn't exist, 1st process create the directory, the second process mkdir fails.\" The relevant code snippet is: `if (stat(path, &sb) != 0) { if (mkdir(path, S_IRWXU) != 0) log_fatal(USE_ERRNO, _(\"unable to mkdir %s\"), path); }` (taken from plugins/sudoers/iolog.c).",
+      "conceptual_reasoning": "The issue occurs because multiple processes concurrently check for the existence of a directory using `stat()` and find it missing. Before the operating system can fully synchronize the creation, one process successfully calls `mkdir()`, but another process, having already passed the `stat()` check, attempts to call `mkdir()` again, which fails because the directory now exists, leading to the 'unable to mkdir' error.",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 0,
+      "input_test_case": "Enabling sudo I/O logging and executing the first commands at the same time.",
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The bug description explicitly mentions that two processes can reach the directory creation logic at the same time, leading to a race condition where the outcome depends on the unpredictable timing of process execution.",
+      "source_code_available_original": true,
+      "steps_to_reproduce_available_original": false,
+      "is_bug_concurrent_original": 1
+    },
+    {
+      "source_file": "Mehreen",
+      "root_cause": "Race condition when creating the /var/log/sudo-io directory.",
+      "factual_evidence": "The report states: \"Based on the source code, two processes possibility getting to the following point at the same time: ... Both processes verify that the directory doesn't exist, 1st process create the directory, the second process mkdir fails.\" The relevant code snippet is: `if (stat(path, &sb) != 0) { if (mkdir(path, S_IRWXU) != 0) log_fatal(USE_ERRNO, _(\"unable to mkdir %s\"), path); }` (taken from plugins/sudoers/iolog.c).",
+      "conceptual_reasoning": "The issue occurs because multiple processes concurrently check for the existence of a directory using `stat()` and find it missing. Before the operating system can fully synchronize the creation, one process successfully calls `mkdir()`, but another process, having already passed the `stat()` check, attempts to call `mkdir()` again, which fails because the directory now exists, leading to the 'unable to mkdir' error.",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 0,
+      "input_test_case": "Enabling sudo I/O logging and executing the first commands at the same time.",
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The bug description explicitly mentions that two processes can reach the directory creation logic at the same time, leading to a race condition where the outcome depends on the unpredictable timing of process execution.",
+      "source_code_available_original": true,
+      "steps_to_reproduce_available_original": false,
+      "is_bug_concurrent_original": 1
+    }
+  ]
+}

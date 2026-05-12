@@ -1,0 +1,7 @@
+Field,10th %ile,25th %ile,50th %ile,75th %ile,90th %ile
+Conceptual Reasoning,0.0000,0.0017,0.0290,0.0692,1.0000
+Factual Evidence,0.0000,0.0176,0.0445,0.3539,1.0000
+Input Test Case,0.0000,0.0287,0.0573,0.3930,1.0000
+Root Cause,0.0000,0.0099,0.1474,0.3021,1.0000
+Steps Of Reproduction,0.0000,0.0000,0.2033,0.6899,1.0000
+Why Concurrent,0.0000,1.0000,1.0000,1.0000,1.0000

@@ -1,0 +1,16 @@
+{
+  "id": 1084376,
+  "summary": "/bin/echo does not treat -- as the last option",
+  "status": "CLOSED",
+  "resolution": "NOTABUG",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem:\n/bin/echo does not treat -- as the last option, which makes it impossible to print strings \"-n\", \"-e\", \"-E\", and \"--help\". There is no way to tell echo not to treat them as it's options.\n\nVersion-Release number of selected component (if applicable):\n8.21\n\nHow reproducible:\nalways\n\nSteps to Reproduce:\n1. echo -n\n2. echo -- -n\n\nActual results:\nThe first command prints nothing, as it treats -n as an option.\nThe second command print \"-- -n\", as it treats -- as the first argument.\n\nExpected results:\nThe second command should print just \"-n\".",
+  "comments": [
+    "There is no -- option in echo.  The manual suggests to use printf in such cases:\n\nhttps://www.gnu.org/software/coreutils/manual/html_node/echo-invocation.html",
+    "As Kamil said, this is not a bug... In addition - with simple echo, you are using builtin echo... which is from bash (but same symptoms) - so steps to reproduce should have been different."
+  ]
+}

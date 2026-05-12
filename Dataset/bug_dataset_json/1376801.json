@@ -1,0 +1,26 @@
+{
+  "bug_id": 1376801,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1376801,
+    "summary": "manpage lists wrong flags for 'echo' command",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "the manpage of 'echo' command lists --help and --version, which is wrong.\n\nThe GNU info page of 'echo' specifically says that '--' is treated just like any other character.\nSo manpage should be updated to reflect this change.",
+    "comments": [
+      "The man page is for coreutils, while you're probably using your shell builtin echo. To get the coreutils version use `env echo`. Better again is to use printf rather than echo as the latter is non portable and awkward in many regards. Also to get help for the shell echo, use `help echo`.  I understand the new version of bash will output this automatically output the equivalent of `help $builtin` with `$builtin --help`, though I expect echo may be different in this regard"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "bug_or_not": "not a bug",
+      "additional_notes": "Bug is marked as CLOSED NOTABUG, indicating this is a valid report but determined to be expected behavior rather than a defect in coreutils"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "bug_id": 1439465,
+  "bug_link_value": 1439465.0,
+  "bug_report": {
+    "id": 1439465,
+    "summary": "timeout may kill the wrong process",
+    "status": "CLOSED",
+    "resolution": "WONTFIX",
+    "severity": "medium",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "It's probably worth backporting this from upstream coreutils\nbecause although the race is unlikely, the consequences are grave:\n\nhttp://git.savannah.gnu.org/gitweb/?p=coreutils.git;a=commitdiff;h=2f69dba5\n\nNote only the c file change would be required for rhel,\nsince the configure.ac check is not needed,\nthough should be fine either way.",
+    "comments": [
+      "Thanks for the report!  The patch should be safe to backport for RHEL-7.",
+      "There is a new race introduced by this unfortunately.\nThere is now the chance that timeout will not notice the child exiting and wait for the full timeout. Also there is an issue if timeout is invoked with a blocked SIGCHLD. To fix these issues only introduced in the initial patch,\none would need to also squash in these:\n\nhttp://git.sv.gnu.org/gitweb/?p=coreutils.git;a=commitdiff;h=6555f418\nhttp://git.sv.gnu.org/gitweb/?p=coreutils.git;a=commitdiff;h=cccd01b4\nhttp://git.sv.gnu.org/gitweb/?p=coreutils.git;a=commitdiff;h=cbf35912\n\nsorry for the trouble",
+      "Thanks for heads up!  I will rather revert this backport completely.  I do not want to potentially break something that works already to fix a bug that users have not noticed yet.  Anyway, thank you for sorting it out upstream!",
+      "Development Management has reviewed and declined this request. You may appeal this decision by reopening this request."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Masum",
+      "conceptual_reasoning": "The report mentions a race condition in the upstream coreutils, suggesting that the root cause is related to improper handling of concurrent operations, although it does not specify the exact line of code or mechanism causing the race.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 0,
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The report explicitly mentions that there is a 'race' condition, which indicates the bug is related to concurrency.",
+      "source_code_available_original": false,
+      "steps_to_reproduce_available_original": false,
+      "is_bug_concurrent_original": 1
+    },
+    {
+      "source_file": "Mehreen",
+      "conceptual_reasoning": "The report mentions a race condition in the upstream coreutils, suggesting that the root cause is related to improper handling of concurrent operations, although it does not specify the exact line of code or mechanism causing the race.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 0,
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The report explicitly mentions that there is a 'race' condition, which indicates the bug is related to concurrency.",
+      "source_code_available_original": false,
+      "steps_to_reproduce_available_original": false,
+      "is_bug_concurrent_original": 1
+    }
+  ]
+}

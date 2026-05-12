@@ -1,0 +1,18 @@
+{
+  "id": 1361694,
+  "summary": "ls output changed to include quoting space characters in coreutils 8.25",
+  "status": "CLOSED",
+  "resolution": "DUPLICATE",
+  "severity": "high",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem:\nFor some reason the coreutils developers have changed the output of the ls command such that ls will now output single quote characters around file names containing spaces.  This is a change to the default behaviour of a command that has had consistent output for 30-40 years.  I would like Fedora to consider adding the -N option to /etc/profile.d/colorls.sh in order to return the output of the ls command to the traditional default on Fedora systems.\n\nThis appears to have caused a lot of annoyance elsewhere\ne.g. http://unix.stackexchange.com/questions/258679/why-is-ls-suddenly-wrapping-items-with-spaces-in-single-quotes\ne.g. http://lists.gnu.org/archive/html/coreutils/2016-02/msg00000.html\n\nVersion-Release number of selected component (if applicable):\nCoreutils 8.25\n\nHow reproducible:\nRun the ls command in a directory containing a file with a space in the name.  Observe the quoted file name.\n\nNote, other distributions are disabling this by reverting the patch.  Debian, for example (https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=813164#msg210) and therefore Ubuntu and the other variants.  OpenSuSE already use the -N option to ls by default so that distro will not be effected.",
+  "comments": [
+    "You are welcome to discuss this with GNU coreutils upstream.  I fail to see how Fedora is special regarding handling files with spaces in their names.  Instead of asking individual downstream maintainers to revert, it would be more useful to explain upstream why you think it is a bad idea.  Apparently not all distros revert.  For example, Gentoo Linux adheres to upstream and I have never had any problems with that.\n\n*** This bug has been marked as a duplicate of bug 1349701 ***",
+    "Note when discussing this, please detail _why_ you want the change.\n\nThe summarized reason for the change was the output is now always usable.\nI.E. you can always copy/paste the output, and that usage will be _safe_.\n\nAesthetically it's a slight regression. Very slight in my opinion,\nbut we have some ideas to improve that in the next version.\nFor those who care, it's not too onerous to add -N to your ls alias",
+    "(In reply to P\u00e1draig Brady from comment #2)\n> Note when discussing this, please detail _why_ you want the change.\n> \n> The summarized reason for the change was the output is now always usable.\n> I.E. you can always copy/paste the output, and that usage will be _safe_.\n> \n> Aesthetically it's a slight regression. Very slight in my opinion,\n> but we have some ideas to improve that in the next version.\n> For those who care, it's not too onerous to add -N to your ls alias\n\nI understand you want to know _why_ but since I've seen lots of other people being ignored who have given good reason I see little point in constructing another argument that will also get ignored.  I'll live with -N in my alias instead.",
+    "this idiotic behavior change results in bugreports like https://bugs.php.net/bug.php?id=74472 where fools don't realize that the quotes where never part of the filename and accuse other software that it has removed them"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "method": "Cosine similarity of sentence embeddings using all-MiniLM-L6-v2 (Reimers & Gurevych, 2019; Wang et al., 2020). Only non-empty pairs evaluated for methodological consistency with corpus BLEU.",
+  "overall": {
+    "total_pairs": 852,
+    "valid_pairs": 363,
+    "coverage_pct": 42.6,
+    "mean": 0.4942,
+    "std": 0.3354,
+    "median": 0.5943,
+    "min": -0.0583,
+    "max": 0.9876
+  },
+  "per_field": {
+    "root_cause": {
+      "total_pairs": 142,
+      "valid_pairs": 74,
+      "coverage_pct": 52.1,
+      "mean": 0.4818,
+      "std": 0.3227,
+      "median": 0.4954,
+      "min": -0.0384,
+      "max": 0.9429
+    },
+    "factual_evidence": {
+      "total_pairs": 142,
+      "valid_pairs": 65,
+      "coverage_pct": 45.8,
+      "mean": 0.7484,
+      "std": 0.1897,
+      "median": 0.7917,
+      "min": 0.1238,
+      "max": 0.9746
+    },
+    "conceptual_reasoning": {
+      "total_pairs": 142,
+      "valid_pairs": 86,
+      "coverage_pct": 60.6,
+      "mean": 0.3739,
+      "std": 0.3122,
+      "median": 0.1916,
+      "min": -0.0151,
+      "max": 0.886
+    },
+    "steps_of_reproduction": {
+      "total_pairs": 142,
+      "valid_pairs": 56,
+      "coverage_pct": 39.4,
+      "mean": 0.5917,
+      "std": 0.3456,
+      "median": 0.7442,
+      "min": 0.003,
+      "max": 0.9876
+    },
+    "input_test_case": {
+      "total_pairs": 142,
+      "valid_pairs": 52,
+      "coverage_pct": 36.6,
+      "mean": 0.2673,
+      "std": 0.2971,
+      "median": 0.1011,
+      "min": -0.0583,
+      "max": 0.9388
+    },
+    "why_concurrent": {
+      "total_pairs": 142,
+      "valid_pairs": 30,
+      "coverage_pct": 21.1,
+      "mean": 0.5308,
+      "std": 0.3081,
+      "median": 0.6772,
+      "min": 0.0481,
+      "max": 0.9055
+    }
+  },
+  "correlation_sent_bleu4_vs_semantic": 0.58234998798234
+}

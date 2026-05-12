@@ -1,0 +1,37 @@
+{
+  "bug_id": 1739747,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1739747,
+    "summary": "error in displaying date -d 1982-01-01 because of TZ change from UTC+7.5 to UTC+8",
+    "status": "CLOSED",
+    "resolution": "EOL",
+    "severity": "medium",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Created attachment 1602371\nscreenshot of running the date command and the various outputs.\n\nDescription of problem: the date command returns an error unexpectedly for a valid date\n\n\nVersion-Release number of selected component (if applicable): coreutils-8.31-2.fc30\n\n\nHow reproducible: My system is set to UTC+8 and is in Singapore. In 1981, there was a change in TZ for Singapore and Malaysia which went from UTC+7.5 to UTC+8. It happened at at 2330 1981-12-31 which became 0000 1982-01-01. I was there when that happened so I know of that. I was testing the date -d command and noticed that it was returning an error. Perhaps I am not checking it correctly and I am not sure, therefore, if this is indeed a bug in the TZ caclculations.\n\nSteps to Reproduce:\n1. On a system set to UTC+8 Singapore, run date -d 1981-12-31. It will succeed.\n2. Then run 1982-01-01 and it will fail.\n3. Running 1928-01-02 succeeds. \n\nActual results:\ndate -d 1982-01-01 returns date: invalid date \u20181982-01-01\u2019\n\nExpected results:\nFri Jan  1 00:00:00 +08 1982\n\n\n\nAdditional info:",
+    "comments": [
+      "This looks indeed broken.  As I understand it, the range 1981-12-31 23:30:00 .. 1981-12-31 23:59:59 should be invalid, whereas the range 1982-01-01 00:00:00 .. 1982-01-01 00:29:59 should be valid.  GNU date sees it exactly opposite.  I do not fully understand the code of gnulib's parse-datetime.y -- mktime_z() converts 1982-01-01 00:00:00 to 1981-12-31 23:30:00 and the subsequent call of mktime_ok() returns false, causing the failure.\n\nMinimal example:\n\n$ TZ=Asia/Singapore date --debug -d 1982-01-01\ndate: parsed date part: (Y-M-D) 1982-01-01\ndate: input timezone: TZ=\"Asia/Singapore\" environment value\ndate: warning: using midnight as starting time: 00:00:00\ndate: error: invalid date/time value:\ndate:     user provided time: '(Y-M-D) 1982-01-01 00:00:00'\ndate:        normalized time: '(Y-M-D) 1981-12-31 23:30:00'\ndate:                                  ---- -- -- -- --\ndate:      possible reasons:\ndate:        invalid day/month combination;\ndate:        numeric values overflow;\ndate:        missing timezone\ndate: invalid date \u20181982-01-01\u2019",
+      "Reported upstream:\n\nhttps://lists.gnu.org/archive/html/bug-gnulib/2019-08/msg00013.html",
+      "This message is a reminder that Fedora 29 is nearing its end of life.\nFedora will stop maintaining and issuing updates for Fedora 29 on 2019-11-26.\nIt is Fedora's policy to close all bug reports from releases that are no longer\nmaintained. At that time this bug will be closed as EOL if it remains open with a\nFedora 'version' of '29'.\n\nPackage Maintainer: If you wish for this bug to remain open because you\nplan to fix it in a currently maintained version, simply change the 'version' \nto a later Fedora version.\n\nThank you for reporting this issue and we are sorry that we were not \nable to fix it before Fedora 29 is end of life. If you would still like \nto see this bug fixed and are able to reproduce it against a later version \nof Fedora, you are encouraged  change the 'version' to a later Fedora \nversion prior this bug is closed as described in the policy above.\n\nAlthough we aim to fix as many bugs as possible during every release's \nlifetime, sometimes those efforts are overtaken by events. Often a \nmore recent Fedora release includes newer upstream software that fixes \nbugs or makes them obsolete.",
+      "Fedora 29 changed to end-of-life (EOL) status on 2019-11-26. Fedora 29 is\nno longer maintained, which means that it will not receive any further\nsecurity or bug fix updates. As a result we are closing this bug.\n\nIf you can reproduce this bug against a currently maintained version of\nFedora please feel free to reopen this bug against that version. If you\nare unable to reopen this bug, please file a new report against the\ncurrent release. If you experience problems, please add a comment to this\nbug.\n\nThank you for reporting this bug and we are sorry it could not be fixed."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "Cannot be determined from the bug report",
+      "conceptual_reasoning": "Timezone transitions can create edge cases where certain timestamps may be skipped or misinterpreted. The system may incorrectly handle historical timezone changes causing valid dates to be rejected.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. On a system set to UTC+8 Singapore, run date -d 1981-12-31. It will succeed.\n2. Then run 1982-01-01 and it will fail.\n3. Running 1928-01-02 succeeds.",
+      "input_test_case": "date -d 1981-12-31\ndate -d 1982-01-01\ndate -d 1982-01-02",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

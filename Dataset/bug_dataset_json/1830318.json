@@ -1,0 +1,39 @@
+{
+  "bug_id": 1830318,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1830318,
+    "summary": "Remove 256 colors from DIR_COLORS",
+    "status": "CLOSED",
+    "resolution": "RAWHIDE",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\n\nThe colours used by ls don't follow those defined in the Terminal palette settings. As a result, they sometimes have legibility issues due to low contrast. They are also inconsistent with the colors used throughout the desktop.\n\nThis, as I understand it, is because ls is using the 256 color palette, rather than the terminal-provided 16 color palette.\n\nThe gnome-terminal developers have actually been working on improving the legibility of the 16 color palette, but these improvements are being ignored by ls.\n\nIf you rm /etc/DIR_COLORS.256color, the 16 color palette is used instead of the 256 color palette.\n\nVersion-Release number of selected component (if applicable):\n\n8.31-9.fc31 (not really relevant though)\n\nHow reproducible:\n\nEvery time\n\nSteps to Reproduce:\n\nRun ls in a location that will give you a variety of colors (say, /usr/libexec). \n\nActual results:\n\nThe colors don't follow those configured in the terminal.\n\nExpected results:\n\nThe colours match those configured in the terminal.",
+    "comments": [
+      "You do not need to change anything in /etc .  This can be tweaked per user (via dot files in $HOME) or per session (via environment variables).  Moreover it is enabled only if the terminal claims to support 256color sequences.  See the logic in coreutils-colorls.sh:\n\n    https://src.fedoraproject.org/rpms/coreutils/blob/2f7b3e0a/f/coreutils-colorls.sh\n\nThe 256color support was introduced upon a user request 12 years ago:\n\n    bug #429121\n\nI do not use it myself and must admit that I do not remember any Fedora users asking about it anytime recently.  So it either works well enough, or it is not widely used any more.",
+      "I think 256 color is used by default.\nI changed Fedora to use 256 color terminals by default years ago:\nhttps://fedoraproject.org/wiki/Features/256_Color_Terminals\n\nI see that central config mechanism was changed a while back:\nhttps://fedoraproject.org/wiki/Changes/Drop_256term.sh\n\nNow it seems left to each terminal to set TERM.\nI think since gnome-terminal 3.16 (vte 0.40) it sets TERM=xterm-256color by default,\nand I've confirmed my TERM=xterm-256color with gnome-terminal-3.36.1.1-1.fc32.x86_64",
+      "To be clear, I was speaking about the 256color support in coreutils and the palette specified in /etc/DIR_COLORS.256color .  It is a file maintained downstream-only in Fedora.  As far as I know, there is no equivalent file upstream.  I do not know whether other Linux distros use something similar.  But if they do, we are not synchronizing the palette with them in any way.",
+      "The concrete request here is to stop that. Don't ship /etc/DIR_COLORS.256color as a downstream, Fedora-only thing.",
+      "No objections from me.  Dropping it means one less thing to maintain.  On the other hand, Red Hat Bugzilla is not the right place to discuss this.  Please take the discussion to the appropriate channels.  Once I see there is an agreement on this I will be happy to implement the proposed change."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "The issue arises because ls uses the 256-color palette instead of the terminal\u2019s configured 16-color palette. This behavior ignores terminal palette settings leading to inconsistency and poor contrast.",
+      "factual_evidence": "The report explicitly states that ls is using the 256 color palette rather than the terminal-provided 16 color palette. It also mentions that removing /etc/DIR_COLORS.256color forces usage of the 16-color palette, confirming the source of the issue.",
+      "conceptual_reasoning": "Terminal applications can either use system-defined color schemes or terminal-provided palettes. When a program forces a higher color mode (256 colors), it may bypass user-configured themes causing inconsistency and readability issues.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Run ls in a location that will give you a variety of colors (say, /usr/libexec).",
+      "input_test_case": "File: /usr/libexec",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

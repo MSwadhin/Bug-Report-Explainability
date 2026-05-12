@@ -1,0 +1,24 @@
+======================================================================
+LLM-BASED BUG REPORT ANNOTATION EVALUATION REPORT
+======================================================================
+
+Generated: 2026-05-11 02:18:41
+
+EXECUTIVE SUMMARY
+----------------------------------------------------------------------
+Overall BLEU-4 Score: 0.3445
+Unique Bugs Evaluated: 142
+Total Field Comparisons: 852
+Best Field: why_concurrent (0.7854)
+Worst Field: conceptual_reasoning (0.1410)
+
+PER-FIELD PERFORMANCE
+----------------------------------------------------------------------
+Field                          BLEU-4 Mean     StdDev         
+----------------------------------------------------------------------
+Root Cause                     0.2439          0.3099         
+Factual Evidence               0.2677          0.3729         
+Conceptual Reasoning           0.1410          0.3090         
+Steps Of Reproduction          0.3471          0.3958         
+Input Test Case                0.2816          0.4110         
+Why Concurrent                 0.7854          0.4092         

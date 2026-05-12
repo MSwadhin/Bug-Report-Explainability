@@ -1,0 +1,25 @@
+{
+  "bug_id": 1637531,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1637531,
+    "summary": "Correct form regarding part of the output",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "low",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Enhancement request: correct form regarding part of the output.\n\nVersion-Release number of component: coreutils.x86_64 8.30-4.fc29 @fedora\n\nHow reproducible: execute 'ls'; model:\n\n$ ls\nFedora-Server-29_Beta-1.5-x86_64-CHECKSUM  Fedora-Server-dvd-x86_64-29_Beta-1.5.iso\n\nActual results: two space marks between output expressions.\nExpected results: one space mark is enough and then appropriate.",
+    "comments": [
+      "ls lists files in columns by default if its output is connected to a terminal.  You can redirect the output of ls to a filter that will format the output to fit your needs.  ls will print one file per line in that case."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "legacy_extra": "Not a Bug"
+    }
+  ]
+}

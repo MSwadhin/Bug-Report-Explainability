@@ -1,0 +1,19 @@
+{
+  "id": 440056,
+  "summary": "cp preserve security context documentation inconsistencies",
+  "status": "CLOSED",
+  "resolution": "CURRENTRELEASE",
+  "severity": "low",
+  "priority": "low",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem:\n\nThere are several inconsistencies between documentation and behavior of cp\ncommand regarding security context preservation.\n\nVersion-Release number of selected component (if applicable):\ncoreutils-6.9-17.fc8\n\ncp-ing /etc/shadow with respective options give these results:\n\nsystem_u:object_r:unconfined_tmp_t:s0 /tmp/shadow-dpPR\nsystem_u:object_r:unconfined_tmp_t:s0 /tmp/shadow-p\nsystem_u:object_r:unconfined_tmp_t:s0 /tmp/shadow--preserve \nsystem_u:object_r:shadow_t:s0    /tmp/shadow--preserve=all\nsystem_u:object_r:shadow_t:s0    /tmp/shadow--preserve=context\nsystem_u:object_r:shadow_t:s0    /tmp/shadow-a\n\nman page and --help says option -a is the same as -dpPR\nbut it preserves security context too (should there be -cdpPR?)\n\nman page --preserve option description says:\n\n   preserve  the  specified  attributes  (default:  mode,ownership,timestamps)\n   AND security contexts, if possible additional attributes: links, all\n\nwhich sounds like security contexts are preserved too (but they are not)\nmoreover \"if possible attributes\" condition is somewhat confusing... and context\nattribute is not mentioned at all --- i suggest using something like this:\n\n   preserve  the  specified  attributes and security contexts, if possible\n   (default: mode,ownership,timestamps)\n   additional attributes: context, links, all\n   \noption -c is missing in the man page completely...",
+  "comments": [
+    "Thanks for report Petr,\ncould be easily duplicate of #197064 - as there are more things to complete in\nSELinux documentation of coreutils. But it is more specific, so I will keep it\nopened until it will get fixed(hopefully in next rawhide coreutils build). ",
+    "Most of things fixed in rawhide coreutils-6.10-18.fc9, unfortunately such\nchanges causes troubles with translations. Therefore the part with --preserve\nwas not used yet, will propose some changes to upstream later - so it could be\nfixed by documentation project afterwards.",
+    "And additionally, there is a bit difference between --preserve=context , -c,\n--preserve=all - those are trying to store security context - and when it is not\npossible, it will cause failure(you could check this easily by check on NFS\nmount which can't store contexts. Option -a will not cause the failure if\nstoring context is not possible. Anyway, this is undocumented (and intentional)\nbehaviour, so I think the addition of -c to -a set documentation is ok. In the\nversion for upstream it would be better to mention it. ",
+    "coreutils-6.9-18.fc8 has been pushed to the Fedora 8 stable repository.  If problems still persist, please make note of it in this bug report.",
+    "Closing CURRENTRELEASE ... it looks like automatic closing bot is lazy to do that. Fixed in coreutils-6.9-18.fc8."
+  ]
+}

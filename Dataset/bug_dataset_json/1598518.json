@@ -1,0 +1,36 @@
+{
+  "bug_id": 1598518,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1598518,
+    "summary": "coreutils: glibc about to add slightly incompatible renameat2 function",
+    "status": "CLOSED",
+    "resolution": "RAWHIDE",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Please see this discussion:\n\nhttps://lists.gnu.org/archive/html/bug-gnulib/2018-07/msg00019.html\nhttps://sourceware.org/ml/libc-alpha/2018-07/msg00036.html\n\nI think the gist of it is that after a rebuild with unchanged sources, coreutils will not work well with non-Fedora/older upstream kernels which do not implement the renameat2 system call.",
+    "comments": [
+      "Are you going to introduce the renameat2 glibc symbol in f28, too?",
+      "(In reply to Kamil Dudka from comment #1)\n> Are you going to introduce the renameat2 glibc symbol in f28, too?\n\nThis is really unlikely at this point.",
+      "downstream commit:\n\nhttps://src.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=333a3078"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "Coreutils after a rebuild assumes availability of the renameat2 system call at runtime but does not properly handle systems where this syscall is missing. This leads to malfunction when executed on incompatible kernels.",
+      "factual_evidence": "The discussion explicitly notes that after rebuilding with unchanged sources, coreutils fails on systems whose kernels do not implement renameat2. This indicates a missing runtime compatibility check for that syscall.",
+      "conceptual_reasoning": "System software often depends on kernel features that may not exist across all environments. Proper design requires feature detection and fallback paths otherwise, binaries built in newer environments may break on older kernels due to unmet syscall expectations.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Rebuild coreutils\n2. Execute on older/non-Fedora kernel\n3. Observe malfunction",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

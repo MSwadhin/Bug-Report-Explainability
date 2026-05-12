@@ -1,0 +1,16 @@
+{
+  "id": 1499625,
+  "summary": "ln -sf does not update symlink if target is directory",
+  "status": "CLOSED",
+  "resolution": "NOTABUG",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem:\n\nln's `-f` option is supposed to remove an existing symlink of the same name first. It works if the target does not exist or is a file, but it silently does not if the target is a directory.\n\n\nVersion-Release number of selected component (if applicable):\n\ncoreutils-8.27-16.fc27.x86_64\n\nHow reproducible: always\n\n\nSteps to Reproduce:\n1. mkdir old new\n2. ln -s old foo\n3. ln -sf new foo\n4. ls -l foo\n\nActual results:\n\nSymlink did not get updated to point to \"new\":\n\nlrwxrwxrwx 1 martin martin 3  9. Okt 08:25 foo -> old\n\nExpected results:\n\n\"foo\" symlink should point to \"new\".",
+  "comments": [
+    "What happens instead is that this creates\n\n$ ls -l old/\nlrwxrwxrwx 1 martin martin 3  9. Okt 08:26 new -> new\n\nWhich now is *really* wrong.",
+    "Hm, I suppose this actually falls into this case:\n\n       ln [OPTION]... TARGET... DIRECTORY     (3rd form)\n\n\n\"In the 3rd and 4th forms, create  links  to  each  TARGET  in DIRECTORY.\"\n\nSo it is rather confusing, but actually documented. Using \"ln -sfn new foo\" works as expected.\n\nSorry for the noise!"
+  ]
+}

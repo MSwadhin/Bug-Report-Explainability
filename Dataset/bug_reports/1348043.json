@@ -1,0 +1,18 @@
+{
+  "id": 1348043,
+  "summary": "post-script of coreutils-common cannot find mv command",
+  "status": "CLOSED",
+  "resolution": "RAWHIDE",
+  "severity": "medium",
+  "priority": "medium",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem:\n\n# dnf --installroot /tmp/hoge --releasever=25 --disablerepo=* \\\n      --enablerepo=rawhide install coreutils\n(snip)\n  Installing  : coreutils-common-8.25-8.fc25.x86_64  39/44\n/var/tmp/rpm-tmp.9sTgKX: line 3: /bin/mv: No such file or directory\n  Installing  : libkadm5-1.14.1-7.fc25.x86_64        40/44\n  Installing  : krb5-libs-1.14.1-7.fc25.x86_64       41/44\n  Installing  : openssl-libs-1:1.0.2h-1.fc25.x86_64  42/44\n  Installing  : coreutils-8.25-8.fc25.x86_64         43/44\n(snip)\n\nThis bug is introduced by\nhttp://pkgs.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=8236de4f4bb46d0145978c6c9abc4160240e82f0\n\nThe post-script of coreutils-common requires /bin/mv command,\nbut the command is provided by coreutils package.\nAnd coreutils package requires coreutils-common package...\nSo, a kind of 'circular dependency' occurs.\n\nVersion-Release number of selected component (if applicable):\n\ncoreutils-8.25-8.fc25.x86_64\n\nHow reproducible:\n\nalways.\n\nSteps to Reproduce:\n1. run the above command.\n2.\n3.\n\nActual results:\n\ninstall without error message.\n\nExpected results:\n\nshows the above error message.\n\nAdditional info:",
+  "comments": [
+    "Thanks for the report!\n\nI am able to reproduce it, will have a look how to fix it...",
+    "I have pushed a fix for this:\n\nhttp://pkgs.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=3b6df16a",
+    "thanks. works fine for me.",
+    "Thanks for confirmation!  Closing..."
+  ]
+}

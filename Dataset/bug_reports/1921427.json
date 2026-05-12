@@ -1,0 +1,19 @@
+{
+  "id": 1921427,
+  "summary": "stat command shows \"UNKNOWN\" as Type for exFAT drive",
+  "status": "CLOSED",
+  "resolution": "ERRATA",
+  "severity": "medium",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem:\nstat command shows \"UNKNOWN\" as Type for exFAT drive\n\nVersion-Release number of selected component (if applicable):\ncoreutils-8.32-12.fc33.x86_64 \n\nHow reproducible:\nAlways: the issue is observed each time.\n\n\nSteps to Reproduce:\n1. Connect exFAT drive to your computer. If you don't have an exFAT drive, just create an exFAT medium with gnome-disk-utility-3.38.0-1.fc33.x86_64\n\n2. Enter this command: stat -f '<file/folder from exFAT drive>'\n\n\nSample:\n\nstat -f '/run/media/aurora/LABEL/iiiiiii.txt' \n  File: \"/run/media/aurora/LABEL/iiiiiii.txt\"\n    ID: 83000000000 Namelen: 1530    Type: UNKNOWN (0x2011bab0)\nBlock size: 32768      Fundamental block size: 32768\nBlocks: Total: 973808     Free: 973801     Available: 973801\nInodes: Total: 0          Free: 0\n\n3. See Type: UNKNOWN (0x2011bab0)\n\nActual results:\nIt does not show a file system name at Type.\n\nExpected results:\nIt must display a file system name at Type e.g exFAT\n\n\nAdditional info:\nI used this original Fedora 33 (Workstation) iso file.\n https://download.fedoraproject.org/pub/fedora/linux/releases/33/Workstation/x86_64/iso/Fedora-Workstation-Live-x86_64-33-1.2.iso \n\nSHA256 (Fedora-Workstation-Live-x86_64-33-1.2.iso) = 582a825d564e2682334ac893c9160667c7f4578c0c8045a25ea534af7c13334b\n\nKernel: Linux 5.8.15-301.fc33.x86_64\nArchitecture: x86-64",
+  "comments": [
+    "Thank you for reporting it!  I have proposed a fix upstream:\n\nhttps://debbugs.gnu.org/cgi/bugreport.cgi?bug=46613",
+    "upstream commit: https://git.savannah.gnu.org/gitweb/?p=coreutils.git;a=commitdiff;h=v8.32-109-ga5e0d8f387\n\ndist-git commit: https://src.fedoraproject.org/rpms/coreutils/c/6b50cb9f",
+    "FEDORA-2021-a44eec9713 has been submitted as an update to Fedora 33. https://bodhi.fedoraproject.org/updates/FEDORA-2021-a44eec9713",
+    "FEDORA-2021-a44eec9713 has been pushed to the Fedora 33 testing repository.\nSoon you'll be able to install the update with the following command:\n`sudo dnf upgrade --enablerepo=updates-testing --advisory=FEDORA-2021-a44eec9713`\nYou can provide feedback for this update here: https://bodhi.fedoraproject.org/updates/FEDORA-2021-a44eec9713\n\nSee also https://fedoraproject.org/wiki/QA:Updates_Testing for more information on how to test updates.",
+    "FEDORA-2021-a44eec9713 has been pushed to the Fedora 33 stable repository.\nIf problem still persists, please make note of it in this bug report."
+  ]
+}

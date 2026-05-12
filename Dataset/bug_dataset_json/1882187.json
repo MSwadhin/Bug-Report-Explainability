@@ -1,0 +1,36 @@
+{
+  "bug_id": 1882187,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1882187,
+    "summary": "multiple checksumming utilities output an extraneous leading backslash when processing filenames that have embedded newlines",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "low",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\nb2sum, md5sum, sha1sum, sha224sum, sha256sum, sha384sum, and sha512sum each output an extraneous leading backslash when processing filenames that have embedded newlines\n\nVersion-Release number of selected component (if applicable):\ncoreutils-8.32-4.fc32.1.x86_64\n\nHow reproducible:\n[major@empress ~]$ # show bash and coreutils versions\n[major@empress ~]$ rpm -q bash coreutils\nbash-5.0.17-1.fc32.x86_64\ncoreutils-8.32-4.fc32.1.x86_64\n[major@empress ~]$ # create variable that holds filename with embedded newline\n[major@empress ~]$ file='AAA'$'\\n''BBB'\n[major@empress ~]$ # show that variable contains an embedded newline\n[major@empress ~]$ printf -- '%s' \"$file\" | od -c\n0000000   A   A   A  \\n   B   B   B\n0000007\n[major@empress ~]$ # create empty file with filename containing embedded newline\n[major@empress ~]$ cp -v /dev/null \"$file\"\n'/dev/null' -> 'AAA'$'\\n''BBB'\n[major@empress ~]$ # list file with filename containing embedded newline\n[major@empress ~]$ ls -b \"$file\"\nAAA\\nBBB\n[major@empress ~]$ # run md5sum, for example, on file with filename containing embedded newline\n[major@empress ~]$ md5sum \"$file\"\n\\d41d8cd98f00b204e9800998ecf8427e  AAA\\nBBB\n[major@empress ~]$ # note the extraneous leading backslash\n\nExpected results:\nNo extraneous leading backslash should occur. I do not know if this bug indicates a more serious string processing problem.",
+    "comments": [
+      "This seems to be the documented behavior.  See the info documentation:\n\n    Without \u2018--zero\u2019, if FILE contains a backslash or newline, the line\n    is started with a backslash, and each problematic character in the\n    file name is escaped with a backslash, making the output unambiguous\n    even in the presence of arbitrary file names.",
+      "My mistake. I read the \"man\" pages and the \"help\" outputs of the utilities, and they do describe the \"zero\" option that disables filename escaping as well as describing the default output format, but they don't describe the use of the leading backslash in the non-default output format. I see that the \"info\" pages and the source codes do describe the use of the leading backslash. I presumed that the utilities outputted their respective first columns with uniform widths.",
+      "The man pages are generated from the --help output.  Do you have any idea how to extend the --help output to improve clarity without adding too much complexity?"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "Cannot be determined from the bug report",
+      "conceptual_reasoning": "Programs that process filenames often escape special characters like newlines for safe display. An incorrect or redundant escaping mechanism may introduce unintended characters such as an extra leading backslash.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Check installed versions of bash and coreutils: rpm -q bash coreutils\n2. Create a variable containing a filename with an embedded newline: file='AAA'$'\\n''BBB'\n3. Verify that the variable contains the embedded newline character: printf -- '%s' \"$file\" | od -c\n4. Create an empty file using the filename with the embedded newline: cp -v /dev/null \"$file\"\n5. List the file to confirm how the filename is displayed: ls -b \"$file\"\n6. Run a checksum utility on the file (example: md5sum): md5sum \"$file\"\n7. Observe the output, which includes an extraneous leading backslash before the filename representation.\n",
+      "input_test_case": "Filename with embedded newline: AAA\\nBBB",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

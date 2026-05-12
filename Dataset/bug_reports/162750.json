@@ -1,0 +1,19 @@
+{
+  "id": 162750,
+  "summary": "CAN-2004-1051, CAN-2004-1689, CAN-2005-1119, CAN-2005-1831, CAN-2005-1993 sudo issues",
+  "status": "CLOSED",
+  "resolution": "ERRATA",
+  "severity": "medium",
+  "priority": "medium",
+  "component": [
+    "sudo"
+  ],
+  "description": "From Bugzilla Helper:\nUser-Agent: Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.8) Gecko/20050513 Fedora/1.0.4-1.3.1 Firefox/1.0.4\n\nDescription of problem:\nhttp://www.courtesan.com/sudo/alerts/path_race.html describes a problem with sudo that as far as I know hasn't been fixed in fedora legacy.\n\nVersion-Release number of selected component (if applicable):\n\n\nHow reproducible:\nDidn't try\n\n\nAdditional info:",
+  "comments": [
+    "CAN-2004-1689  sudoedit (aka sudo -e) in sudo 1.6.8 opens a temporary file with\nroot privileges, which allows local users to read arbitrary files via a symlink\nattack on the temporary file before quitting sudoedit.  \n\nCAN-2005-1119  Sudo VISudo 1.6.8 and earlier allows local users to corrupt\narbitrary files via a symlink attack on temporary files.  \n\nCAN-2005-1831  Sudo 1.6.8p7 on SuSE Linux 9.3, and possibly other Linux\ndistributions, allows local users to gain privileges by using sudo to call su,\nthen entering a blank password and hitting CTRL-C. NOTE: SuSE has not been able\nto replicate this issue.  \n\nCAN-2005-1993  Race condition in sudo 1.3.1 up to 1.6.8p8, when the ALL\npseudo-command is used after a user entry in the sudoers file, allows local\nusers to gain privileges via a symlink attack.  \n\n...\n\nRHEL has updated sudo to address CAN-2005-1993 (the bug being referred above).\n\nFC2 fix for also CAN-2004-1051 may be needed.\n\n",
+    "*** Bug 165182 has been marked as a duplicate of this bug. ***",
+    "could somebody add the CVE id's to the summary to assist in searching, please?",
+    "*** Bug 166940 has been marked as a duplicate of this bug. ***",
+    "http://cve.mitre.org/cgi-bin/cvename.cgi?name=2005-1993"
+  ]
+}

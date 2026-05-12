@@ -1,0 +1,18 @@
+{
+  "id": 921708,
+  "summary": "Improve handling of cp --reflink=always when not supported by destination FS",
+  "status": "CLOSED",
+  "resolution": "WONTFIX",
+  "severity": "medium",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Created attachment 710155\nstrace output of cp --reflink=always source dest\n\nDescription of problem:\n\n$ stat source\n  File: `source'\n  Size: 172253    \tBlocks: 344        IO Block: 4096   regular file\nDevice: fd02h/64770d\tInode: 1704360     Links: 1\nAccess: (0644/-rw-r--r--)  Uid: ( 1002/ydroneaud)   Gid: ( 1002/ydroneaud)\nAccess: 2013-03-14 19:05:12.642541940 +0100\nModify: 2013-03-14 19:04:46.787541606 +0100\nChange: 2013-03-14 19:04:46.787541606 +0100\n Birth: -\n\n$ cp --reflink=always source dest\ncp: failed to clone `dest' from `source': Inappropriate ioctl for device\n\n$ stat dest\n  File: `dest'\n  Size: 0         \tBlocks: 0          IO Block: 4096   regular empty file\nDevice: fd02h/64770d\tInode: 1707547     Links: 1\nAccess: (0644/-rw-r--r--)  Uid: ( 1002/ydroneaud)   Gid: ( 1002/ydroneaud)\nAccess: 2013-03-14 19:07:06.493543407 +0100\nModify: 2013-03-14 19:07:06.493543407 +0100\nChange: 2013-03-14 19:07:06.493543407 +0100\n Birth: -\n\n\nExpected results:\n\nAs reflink are not supported on Ext4 filesystem, cp --reflink=always is expected to fail, but it must not create the file, and it must not leave an empty file.",
+  "comments": [
+    "Comment on attachment 710155\nstrace output of cp --reflink=always source dest\n\nMIME Type text/x-log => test/plain",
+    "Thanks for the report and suggestion, but this is a bit tricky thing. It is quite common that cp behaves this way in the case of many failures requested by the user. As actual copy process consists from many steps, many such failures end up with an empty destination file. In many cases you don't know if you fail before the attempt, so there is no perfect solution. \n\nIn this case, I can imagine a check if the reflink is supported by the destination filesystem (or generally by the system, as reflink always fail with ENOTSUP, when __linux__ is not defined). Then cp may exit with error earlier, before actually rewriting the destination file. Still, this is something for upstream discussion.",
+    "Some upstream notes on this:\nhttp://lists.gnu.org/archive/html/coreutils/2013-03/msg00056.html",
+    "Based on the above response of coreutils upstream, closing WONTFIX.\n\nPlease reiterate the discussion on the upstream mailing-list if necessary."
+  ]
+}

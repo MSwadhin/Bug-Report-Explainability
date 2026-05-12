@@ -1,0 +1,76 @@
+{
+  "method": "BERTScore F1/Precision/Recall using roberta-large (Zhang et al., 2020, ICLR). Only non-empty pairs evaluated.",
+  "model": "roberta-large",
+  "overall": {
+    "total_pairs": 852,
+    "valid_pairs": 363,
+    "coverage_pct": 42.6,
+    "f1_mean": 0.8664,
+    "f1_std": 0.0411,
+    "f1_median": 0.8567
+  },
+  "per_field": {
+    "root_cause": {
+      "total_pairs": 142,
+      "valid_pairs": 74,
+      "coverage_pct": 52.1,
+      "f1_mean": 0.8747,
+      "f1_std": 0.0376,
+      "f1_median": 0.8686,
+      "precision_mean": 0.8838,
+      "recall_mean": 0.867
+    },
+    "factual_evidence": {
+      "total_pairs": 142,
+      "valid_pairs": 65,
+      "coverage_pct": 45.8,
+      "f1_mean": 0.8773,
+      "f1_std": 0.0496,
+      "f1_median": 0.8667,
+      "precision_mean": 0.8638,
+      "recall_mean": 0.892
+    },
+    "conceptual_reasoning": {
+      "total_pairs": 142,
+      "valid_pairs": 86,
+      "coverage_pct": 60.6,
+      "f1_mean": 0.8532,
+      "f1_std": 0.0254,
+      "f1_median": 0.8488,
+      "precision_mean": 0.8714,
+      "recall_mean": 0.8365
+    },
+    "steps_of_reproduction": {
+      "total_pairs": 142,
+      "valid_pairs": 56,
+      "coverage_pct": 39.4,
+      "f1_mean": 0.8786,
+      "f1_std": 0.0476,
+      "f1_median": 0.8755,
+      "precision_mean": 0.8815,
+      "recall_mean": 0.878
+    },
+    "input_test_case": {
+      "total_pairs": 142,
+      "valid_pairs": 52,
+      "coverage_pct": 36.6,
+      "f1_mean": 0.8383,
+      "f1_std": 0.0329,
+      "f1_median": 0.8315,
+      "precision_mean": 0.8586,
+      "recall_mean": 0.8203
+    },
+    "why_concurrent": {
+      "total_pairs": 142,
+      "valid_pairs": 30,
+      "coverage_pct": 21.1,
+      "f1_mean": 0.8866,
+      "f1_std": 0.03,
+      "f1_median": 0.8881,
+      "precision_mean": 0.8948,
+      "recall_mean": 0.8798
+    }
+  },
+  "correlation_sent_bleu4_vs_bertscore_f1": 0.7634897259099751,
+  "correlation_semantic_sim_vs_bertscore_f1": 0.7350315832970007
+}

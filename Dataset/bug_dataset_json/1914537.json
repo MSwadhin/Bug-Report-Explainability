@@ -1,0 +1,35 @@
+{
+  "bug_id": 1914537,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1914537,
+    "summary": "`sort -n -u` does not work with IPv4 addresses",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Created attachment 1745846\nCopy of Foo I used in my tests\n\nDescription of problem:\nThese two commands should provide identical results but do not:\n# sort -n -u < Foo > Bar\n# sort -n < Foo | uniq > Bar\n\nVersion-Release number of selected component (if applicable):\ncoreutils-8.32-12.fc33.x86_64\n\nHow reproducible:\n\n\nSteps to Reproduce:\n1. Take a file Foo, with a list of IPs, one per line, with duplicates\n2. sort -n -u < Foo > Bar\n3. sort -n  < Foo | uniq > Baz\n4. diff Bar Baz\n\nActual results:\n$?=1\nBar contains 8 lines\nBaz contains 16 lines\n\nExpected results:\n$?=0\nBar and Baz both contain 16 lines\n\nAdditional info:\nsort -n -u drops lines it should keep.",
+    "comments": [
+      "`sort -n -u` will not sort IPv4 addresses as you expect.  It just takes their first halves as floating point numbers.  If you need to sort IPv4 addresses lexicographically, you need to use something like this:\n\n$ sort -u -t '.' -k 1,1n -k 2,2n -k 3,3n -k 4,4n\n\nSee the example that sorts IPv4 address in sort documentation:\n\n    https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html",
+      "You might also consider abusing the version sort algorithm for this task:\n\n$ sort -u -V\n\nIt is easier to type when using an interactive shell but also less portable, compared to the solution mentioned in comment #1."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "Cannot be determined from the bug report",
+      "conceptual_reasoning": "The -u option in sort removes duplicate lines during sorting while uniq removes only adjacent duplicates. A flaw in how sort -n -u determines uniqueness may cause it to incorrectly treat distinct lines as duplicates.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Take a file Foo, with a list of IPs, one per line, with duplicates\n2. sort -n -u < Foo > Bar\n3. sort -n  < Foo | uniq > Baz\n4. diff Bar Baz",
+      "input_test_case": "File content:\n121.229.55.245\n121.229.55.245\n121.229.55.245\n121.229.9.72\n121.230.178.193\n121.26.219.202\n121.26.219.202\n121.26.219.202\n121.41.24.64\n121.41.24.64\n121.41.24.64\n121.4.192.200\n1.214.224.154\n1.214.224.154\n1.214.224.154\n1.214.224.154\n1.214.245.27\n1.214.245.27\n1.214.245.27\n1.214.245.27\n121.43.145.115\n121.4.39.109\n121.4.45.131\n121.4.48.143\n121.4.51.174\n121.4.54.111\n121.4.59.90\n121.46.244.194\n121.46.244.194",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

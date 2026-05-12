@@ -1,0 +1,36 @@
+{
+  "bug_id": 1649774,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1649774,
+    "summary": "broken URL in install(1) man page",
+    "status": "CLOSED",
+    "resolution": "WORKSFORME",
+    "severity": "low",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\n\nBroken links in manpages for coreutils. For example, do:\n\n$ man install \n\nAt the very bottom of the man page it says:\n\nSEE ALSO\n       Full documentation at: <https://www.gnu.org/software/coreutils/install>\n\nBut clicking the link https://www.gnu.org/software/coreutils/install results in a 404 error.\n\nVersion-Release number of selected component (if applicable):\n\ncoreutils-8.30-5.fc29.x86_64",
+    "comments": [
+      "Thanks for the report!  This problem seems to be specific to install(1), probably due to the ginstall -> install build-time rename.  Or do you have other examples?",
+      "(In reply to Kamil Dudka from comment #1)\n> Or do you have\n> other examples?\n\nI did not check any other man pages -- I must be just unlucky :-)",
+      "I have forwarded the report to GNU coreutils upstream:\n\nhttps://debbugs.gnu.org/cgi/bugreport.cgi?bug=33523",
+      "Upstream has fixed the redirection server-side.  Closing..."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "Cannot be determined from the bug report",
+      "conceptual_reasoning": "Documentation can become outdated when referenced web pages are moved or removed and if links are not updated, they break and lead to errors like 404.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Run man install\n2. Scroll to the \u201cSEE ALSO\u201d section\n3. Click or open the provided URL",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

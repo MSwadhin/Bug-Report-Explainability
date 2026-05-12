@@ -1,0 +1,27 @@
+{
+  "bug_id": 1411403,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1411403,
+    "summary": "Coreutils not displaying thousands separator",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "low",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\n\nCoreutils - coreutils-8.25-15.fc25.x86_64 does not display thousands separator properly.\n\nVersion-Release number of selected component (if applicable):\n\ncoreutils-8.25-15.fc25.x86_64\n\nHow reproducible:\n\n100%\n\nSteps to Reproduce:\n1.  unalias ls && ls -l --block-size=\"'1\"\n2.\n3.\n\nActual results:\n\n-rw-r--r-- 1 greg greg  75434 Oct 31 12:12 coreutils.spec\n-rw-r--r-- 1 greg greg 172107 Dec 25 12:42 kernel.spec\n\nExpected results:\n\n-rw-r--r-- 1 greg greg  75,434 Oct 31 12:12 coreutils.spec\n-rw-r--r-- 1 greg greg 172,107 Dec 25 12:42 kernel.spec\n\nAdditional info:\n\nsudo locale\nLANG=C\nLC_CTYPE=\"C\"\nLC_NUMERIC=\"C\"\nLC_TIME=\"C\"\nLC_COLLATE=\"C\"\nLC_MONETARY=\"C\"\nLC_MESSAGES=\"C\"\nLC_PAPER=\"C\"\nLC_NAME=\"C\"\nLC_ADDRESS=\"C\"\nLC_TELEPHONE=\"C\"\nLC_MEASUREMENT=\"C\"\nLC_IDENTIFICATION=\"C\"\nLC_ALL=C\n[greg@macbook SPECS]$ !1036\nsudo localectl\n   System Locale: LANG=en_US.UTF-8\n       VC Keymap: us\n      X11 Layout: us",
+    "comments": [
+      "can repro here, not has ls changed in this regard recently.\nI'm guessing you're still in the C locale. Do you need to relogin?\nCan you reproduce with LC_ALL=en_US.UTF-8 specified?",
+      "I meant to say; I can't reproduce here, and nothing has changed in ls in this regrard recently",
+      "That works - sorry for the noise - I added an entry for LC_ in my bashrc for another product and forgot about it!\n\nThanks."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "bug_or_not": "not a bug"
+    }
+  ]
+}

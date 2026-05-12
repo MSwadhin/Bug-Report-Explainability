@@ -1,0 +1,30 @@
+{
+  "bug_id": 1360903,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1360903,
+    "summary": "It would be really helpful for testing if runcon had a --no-new-privs flag",
+    "status": "CLOSED",
+    "resolution": "ERRATA",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Several SELinux issues come up when playing with prctl(NO_NEW_PRIVS) applications.\n\nNO_NEW_PRIVS prevents SELinux transitions from one domain to another iff the second domain has more privs then the first.\n\nThis is difficult to test.  It would be nice to be able to use runcon to diagnose issues.\n\nI would like to see a flag like\n\nruncon --no-new-privs -t svirt_lxc_net_t /bin/sh\n\nAnd have it tell me whether or not the transition is happening.",
+    "comments": [
+      "Sounds reasonable.  I will propose a patch upstream.  For the reference, here is some documentation of the no_new_privs bit:\n\nhttps://www.kernel.org/doc/Documentation/prctl/no_new_privs.txt",
+      "Please see http://lists.gnu.org/archive/html/coreutils/2017-04/msg00046.html\n\nThis idea is being discussed there.",
+      "Solution for this problem was added in this upstream commit:\nhttp://git.savannah.gnu.org/gitweb/?p=coreutils.git;a=commitdiff;h=v8.27-37-g6ebaf81#patch1",
+      "coreutils-8.27-6.fc26 has been submitted as an update to Fedora 26. https://bodhi.fedoraproject.org/updates/FEDORA-2017-a3eac38fa8",
+      "coreutils-8.27-6.fc26 has been pushed to the Fedora 26 testing repository. If problems still persist, please make note of it in this bug report.\nSee https://fedoraproject.org/wiki/QA:Updates_Testing for\ninstructions on how to install test updates.\nYou can provide feedback for this update here: https://bodhi.fedoraproject.org/updates/FEDORA-2017-a3eac38fa8"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "bug_or_not": "not a bug",
+      "additional_notes": "This is not a bug. It is a feature request (enhancement). The reporter (Daniel Walsh) explicitly requests the addition of a new flag (--no-new-privs) to the runcon utility in coreutils to assist with testing SELinux domain transitions under the prctl(PR_SET_NO_NEW_PRIVS) kernel bit. No existing functionality is broken or misbehaving. The keyword field in the bug tracker itself is tagged FutureFeature, which further confirms this is a feature/enhancement request and not an actual software defect."
+    }
+  ]
+}

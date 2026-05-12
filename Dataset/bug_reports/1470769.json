@@ -1,0 +1,15 @@
+{
+  "id": 1470769,
+  "summary": "unsafe localization of error() string after EIO in chroot",
+  "status": "CLOSED",
+  "resolution": "NOTABUG",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem: When chroot invokes execvp() and suffers a failure return because of EIO, then localizing the error string can cause confusion and trouble because it is likely that localization depends on setting up the locale machinery, which depends on I/O, which has just failed.\n\nAfter EIO, then it is preferable to emit an immediate, non-localized indication \nof the EIO using as few system calls as possible; then [perhaps] resume the regular error processing.  Something in the spirit of:\n   write(2, \"\\nchroot:(raw)EIO\\n\", 17);\njust before the existing\n   error (0, errno, _(\"failed to run command %s\"), quote (argv[0]));\n\n\nVersion-Release number of selected component (if applicable):\ncoreutils-8.25-17.fc25.x86_64\n\n\nHow reproducible: every time, using deliberate error injection\n\n\nSteps to Reproduce:\n1. Inject a deliberate error.\n--- coreutils-8.25/src/chroot.c.orig\t2017-07-13 07:43:21.915621653 -0700\n+++ coreutils-8.25/src/chroot.c\t2017-07-13 07:44:41.806713319 -0700\n@@ -420,8 +420,8 @@\n   if (uid_set (uid) && setuid (uid))\n     error (EXIT_CANCELED, errno, _(\"failed to set user-ID\"));\n \n-  /* Execute the given command.  */\n-  execvp (argv[0], argv);\n+  /* Inject deliberate error. */  /* Execute the given command.  */\n+  errno = EIO;  /* execvp (argv[0], argv);*/\n \n   int exit_status = errno == ENOENT ? EXIT_ENOENT : EXIT_CANNOT_INVOKE;\n   error (0, errno, _(\"failed to run command %s\"), quote (argv[0]));\n\n2.\n3.\n\nActual results: Localization of the third argument to error(), namely\n   _(\"failed to run command %s\")\nuses I/O, namely to set up the locale machinery.\n\n\nExpected results:  After EIO, then signal the error using as little I/O as possible.\n\n\nAdditional info:\nYes, this is rare.  But not _that_ rare, and anyway it is important because booting a machine into \"Rescue mode\" and then performing \"chroot /mnt/sysimage\" in order to fix an installation by running the package manager in its native environment, is prone to EIO if the boot was to a \"Live\" system stored on a physical DVD.  (Mechanical drive, infrequently used, intensive seeking for tens of seconds, cheap manufacture, etc.)  Of course booting a \"Live\" system from USB flash memory is preferable, but there are cheap USB flash drives, too.",
+  "comments": [
+    "Error messages in coreutils are localized consistently.  I am afraid that it would only cause confusion if we provided localized messages for EPERM but not for EIO.\n\nIf you find this feature unsafe, you can simply turn off localization globally:\n\n% export LC_ALL=C"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "bug_id": 235994,
+  "bug_link_value": 235994.0,
+  "bug_report": {
+    "id": 235994,
+    "summary": "rm can segfault when racing another rm to delete a directory",
+    "status": "CLOSED",
+    "resolution": "ERRATA",
+    "severity": "medium",
+    "priority": "medium",
+    "component": [
+      "coreutils"
+    ],
+    "description": "+++ This bug was initially created as a clone of Bug #235401 +++\n\nDescription of problem:\n\nWhen deleting a deep directory tree from two different instances of \"rm -rf\"\nsimultaneously, one of the instances may segfault.\n\nVersion-Release number of selected component (if applicable):\n\ncoreutils-5.97-12.3.fc6\n\nSteps to Reproduce:\n1. Create a deep directory tree (I used 10 levels deep)\n2. From two different command lines, rm -rf the parent directory of the tree\n3. Repeat (it requires tricky timing so may not always happen)\n  \nActual results:\n\nOne of the 'rm's will segfault.\n\nExpected results:\n\nNeither of the 'rm's would segfault.\n\nAdditional info:\n\nThe problem seems to be in remove.c:remove_cwd_entries(), where opendir is\ncalled on \".\".  If this fails for reason of ENOENT, the function calls readdir\non the NULL dirp.\n\nPatch attached.\n\n-- Additional comment from dshaw@jabberwocky.com on 2007-04-05 11:54 EST --\nCreated an attachment (id=151772)\nPatch to fix rm segfault",
+    "comments": [
+      "This request was evaluated by Red Hat Product Management for\ninclusion in a Red Hat Enterprise Linux release.  Since this\nbugzilla is in a component that is not approved for the current\nrelease, it has been closed with resolution deferred.  You may\nreopen this bugzilla for consideration in the next release.",
+      "This request was evaluated by Red Hat Product Management for inclusion in a Red\nHat Enterprise Linux maintenance release.  Product Management has requested\nfurther review of this request by Red Hat Engineering, for potential\ninclusion in a Red Hat Enterprise Linux Update release for currently deployed\nproducts.  This request is not yet committed for inclusion in an Update\nrelease.",
+      "\nAn advisory has been issued which should help the problem\ndescribed in this bug report. This report is therefore being\nclosed with a resolution of ERRATA. For more information\non the solution and/or where to find the updated files,\nplease follow the link below. You may reopen this bug report\nif the solution does not work for you.\n\nhttp://rhn.redhat.com/errata/RHBA-2008-0310.html\n"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Masum",
+      "root_cause": "The function calls readdir on a NULL directory pointer if opendir fails with ENOENT when deleting a deep directory tree from multiple instances of \"rm -rf\" simultaneously.",
+      "factual_evidence": "The problem seems to be in remove.c:remove_cwd_entries(), where opendir is called on \".\". If this fails for reason of ENOENT, the function calls readdir on the NULL dirp.",
+      "conceptual_reasoning": "When two processes attempt to delete the same directory structure concurrently, the underlying system calls might fail for one process (e.g., ENOENT - No such file or directory) before the other completes. If the error handling in `remove.c` incorrectly proceeds to call `readdir` on a null pointer (`NULL dirp`) upon this failure, it leads to a segmentation fault (segfault).",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Create a deep directory tree (I used 10 levels deep)\n2. From two different command lines, rm -rf the parent directory of the tree\n3. Repeat (it requires tricky timing so may not always happen)",
+      "input_test_case": "Deleting a deep directory tree from two different instances of \"rm -rf\" simultaneously",
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The bug occurs when deleting a deep directory tree from two different instances of \"rm -rf\" simultaneously, indicating a race condition between the two processes.",
+      "source_code_available_original": true,
+      "steps_to_reproduce_available_original": true,
+      "is_bug_concurrent_original": 1
+    },
+    {
+      "source_file": "Mehreen",
+      "root_cause": "The function calls readdir on a NULL directory pointer if opendir fails with ENOENT when deleting a deep directory tree from multiple instances of \"rm -rf\" simultaneously.",
+      "factual_evidence": "The problem seems to be in remove.c:remove_cwd_entries(), where opendir is called on \".\". If this fails for reason of ENOENT, the function calls readdir on the NULL dirp.",
+      "conceptual_reasoning": "When two processes attempt to delete the same directory structure concurrently, the underlying system calls might fail for one process (e.g., ENOENT - No such file or directory) before the other completes. If the error handling in `remove.c` incorrectly proceeds to call `readdir` on a null pointer (`NULL dirp`) upon this failure, it leads to a segmentation fault (segfault).",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Create a deep directory tree (I used 10 levels deep)\n2. From two different command lines, rm -rf the parent directory of the tree\n3. Repeat (it requires tricky timing so may not always happen)",
+      "input_test_case": "Deleting a deep directory tree from two different instances of \"rm -rf\" simultaneously",
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The bug occurs when deleting a deep directory tree from two different instances of \"rm -rf\" simultaneously, indicating a race condition between the two processes.",
+      "source_code_available_original": true,
+      "steps_to_reproduce_available_original": true,
+      "is_bug_concurrent_original": 1
+    }
+  ]
+}

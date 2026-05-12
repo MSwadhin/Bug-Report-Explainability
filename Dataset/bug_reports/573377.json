@@ -1,0 +1,19 @@
+{
+  "id": 573377,
+  "summary": "ln -sf does not work",
+  "status": "CLOSED",
+  "resolution": "NOTABUG",
+  "severity": "high",
+  "priority": "low",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem:\n\n\"ln -sf\" fails in certain situations silently.\n\nVersion-Release number of selected component (if applicable):\n\nFedora 12 / coreutils-7.6-9.fc12.i686\n\nHow reproducible:\n\nAlways.\n\nSteps to Reproduce:\n1. $ mkdir foo bar\n2. $ ln -s foo baz\n3. Verify:\n        $ ls -ld foo bar baz\n        drwxr-xr-x 2 wd users 6 Mar 14 15:02 bar\n        lrwxrwxrwx 1 wd users 3 Mar 14 15:02 baz -> foo\n        drwxr-xr-x 2 wd users 6 Mar 14 15:02 foo\n        $ ls -l foo bar\n        bar:\n        total 0\n\n        foo:\n        total 0\n4. $ ln -s -f bar baz\n\n  \nActual results:\n\nNo error raised. \"baz\" still pointing to \"foo\".\n\"foo\" now contains anew symboic link \"bar\" pointing to itself:\n\n        $ ls -ld foo bar baz\n        drwxr-xr-x 2 wd users  6 Mar 14 15:02 bar\n        lrwxrwxrwx 1 wd users  3 Mar 14 15:02 baz -> foo\n        drwxr-xr-x 2 wd users 16 Mar 14 15:05 foo\n        $ ls -l foo bar\n        bar:\n        total 0\n\n        foo:\n        total 0\n        lrwxrwxrwx 1 wd users 3 Mar 14 15:05 bar -> bar\n\nExpected results:\n\nMy expectation is that the result of \"ln -s -f target link_name\" is the same\nas that of \"rm -f link_name; ln -s target link_name\".\n\nIn this case I exoect that the symbolic link \"baz\" gets removed and a new one created, pointing to \"bar\" similar to this:\n        $ rm -f baz\n        $ ln -s bar baz\n        $ ls -ld foo bar baz\n        drwxr-xr-x 2 wd users 6 Mar 14 15:09 bar\n        lrwxrwxrwx 1 wd users 3 Mar 14 15:09 baz -> bar\n        drwxr-xr-x 2 wd users 6 Mar 14 15:08 foo\n        $ ls -l foo bar baz\n        lrwxrwxrwx 1 wd users 3 Mar 14 15:09 baz -> bar\n\n        bar:\n        total 0\n\n        foo:\n        total 0\n\n\nAdditional info:",
+  "comments": [
+    "I guess you're looking for the -T (--no-target-directory) option...",
+    "I don't see how \"-T\" wouldbe related. Unless I'm missing something, the documentation mentions it only for the case where the last argument is a directory name (and \"directory\" is someting different than \"symbolic link pointing to a directory\"). Here this is not the case - the last argument is the name of the link that shall be created (and may already exist).\n\nThe bug is that \"ln\" follows the link. It should not do that.",
+    "(In reply to comment #2)\n> I don't see how \"-T\" wouldbe related. Unless I'm missing something, the\n\nJust try -T with your reproducer, it gives you the expected result, doesn't it?\n\n> The bug is that \"ln\" follows the link. It should not do that.\n\nIt's not a bug since it works as documented.  See the ln(1) info page for more details.  What exactly is the problem in using -T?  You can also consider the -n (--no-dereference) option, which is weaker than -T.",
+    "\"-T\" is not portable. As far as I can tell it is specific to the GNU implementation of the \"ln\" command - i. e. it does not work on any of the BSD systems.\n\nIs \"-T\" POSIX conformant?",
+    "(In reply to comment #4)\n> \"-T\" is not portable. As far as I can tell it is specific to the GNU\n> implementation of the \"ln\" command - i. e. it does not work on any of the BSD\n> systems.\n\nThen use the '-n' instead, if it does the job for you.  Anyway the genuine ln(1) implementation on BSD without any options works in the same way as the GNU coreutils' ln(1).  So there is not much we can do with the default behavior.\n\nOn FreeBSD 8.0-STABLE I can see '-n' as equivalent of the '-h' option.\n\n> Is \"-T\" POSIX conformant?\n\nAFAIK, none of them is."
+  ]
+}

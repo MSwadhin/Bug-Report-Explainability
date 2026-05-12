@@ -1,0 +1,143 @@
+bug_id,status,summary
+22569,cached,"""tar tzf -"" hang"
+97341,cached,CAN-2003-0367 tmpfile symlink race in znew
+126300,cached,'su':inconsistent setting of XAUTHORITY env variable
+155758,cached,CAN-2005-1039 Race condition in coreutils
+155760,cached,CAN-2005-1039 Race condition in coreutils
+157498,cached,CAN-2004-2014 wget symlink race
+157499,cached,CAN-2004-2014 wget symlink race
+161116,cached,CAN-2005-1993 sudo trusted user arbitrary command execution
+161120,cached,CAN-2005-1993 sudo trusted user arbitrary command execution
+162750,cached,"CAN-2004-1051, CAN-2004-1689, CAN-2005-1119, CAN-2005-1831, CAN-2005-1993 sudo issues"
+164927,cached,CVE-2005-2475 TOCTOU issue in unzip
+164928,cached,CAN-2005-2475 TOCTOU issue in unzip
+166940,cached,sudo race condition - CAN-2005-1993
+186879,downloaded,"su -c ""command"" has no controlling terminal anymore"
+199066,downloaded,su -c does not need to call setsid() when target is root
+226749,cached,CVE-2005-2475 TOCTOU issue in unzip
+229189,cached,CVE-2005-2475 TOCTOU issue in unzip
+235401,cached,rm can segfault when racing another rm to delete a directory
+235994,cached,rm can segfault when racing another rm to delete a directory
+238121,cached,rm can segfault when racing another rm to delete a directory
+438076,cached,mv creates race condition by calling unlink() before rename()
+440056,downloaded,cp preserve security context documentation inconsistencies
+453709,downloaded,ls -i reports incorrect inode numbers
+467622,downloaded,nohup job is killed when ssh times out
+537664,cached,tail -F will sometimes stop working upon rotation
+573377,downloaded,ln -sf does not work
+647786,downloaded,ls should show an indicator when there are file capabilities associated with a file
+825945,cached,rm -rf /some/directory hangs
+829263,cached,Sudo has racecondition leaving sudo with its zombie child running forever
+837170,cached,The command executed by sudo may ocasionally enter into defunct state.
+839294,cached,tar --create fails to open file (with exit 2) when the kernel lease is established by Samba
+844978,cached,Sudo has racecondition leaving sudo with its zombie child running forever
+901517,downloaded,is not this sorting incorrect?
+921708,downloaded,Improve handling of cp --reflink=always when not supported by destination FS
+953194,downloaded,[abrt] coreutils-8.17-8.fc18: __nanosleep_nocancel: Process /usr/bin/sleep was killed by signal 11 (SIGSEGV)
+959597,downloaded,"Info link ""Note Specifying the Time Zone"" gives ""No such file or directory"""
+999647,cached,[abrt] wget-1.14-5.fc18: map_html_tags: Process /usr/bin/wget was killed by signal 7 (SIGBUS)
+1001092,downloaded,df prints non-intuitive mount points in the presence of bind mounts
+1024730,downloaded,"While mounting two different file system (ext3, ext4 ) df tool shows only one mounted file system"
+1084376,downloaded,/bin/echo does not treat -- as the last option
+1111722,downloaded,"hang at main menu, restoring hardware time and probing storage"
+1141368,cached,mv on a hardlink issues unlink and causes file loss in case mv <a> <b> and mv <b> <a> race
+1158494,downloaded,expand and unexpand don't correctly manage files having a BOM header
+1166570,cached,mv on a hardlink issues unlink and causes file loss in case mv <a> <b> and mv <b> <a> race
+1177515,cached,Cat end-of-file processing
+1182025,cached,pxz: race condition in setting permissions on output file [fedora-all]
+1182026,cached,pxz: race condition in setting permissions on output file [epel-6]
+1259942,downloaded,"coreutils ""sort -M"" memory leak"
+1283636,cached,CVE-2015-8239 sudo: Race condition when checking digests in sudoers [fedora-all]
+1283760,downloaded,coreutils: tail: inotify support changes behavior of -F with subdirs
+1285623,downloaded,df doesn't display all mounts
+1299018,cached,tar suffers race condition failure when simultaneous directory creates are attempted
+1303456,downloaded,dd byte count report does not correlate with df byte count report
+1303795,downloaded,RFE: df output is non intuitive when reporting on multiple files residing in current directory (doc only)
+1312864,downloaded,CVE-2016-2781 coreutils: Non-privileged session can escape to the parent session in chroot [fedora-all]
+1320681,downloaded,TTY brightness increases after several lines of display
+1335320,downloaded,"sync /etc/DIR_COLORS , aka coreutils-DIR_COLORS , with latest upstream file"
+1339135,downloaded,install -d or install -D is not setting the context on directories
+1347746,downloaded,"different     ls -l /dev/disk/by-uuid   between previous Fedora, fedora beta and Fedora24"
+1348043,downloaded,post-script of coreutils-common cannot find mv command
+1349701,downloaded,Disable quoting file name behavior of ls command in coreutils-8.25
+1352691,downloaded,ls incorrectly shows quotes when displaying files with a space in the name
+1354078,downloaded,Error in PREIN scriptlet in rpm package coreutils
+1358888,downloaded,uname -v prints version of the running kernel
+1360903,downloaded,It would be really helpful for testing if runcon had a --no-new-privs flag
+1361694,downloaded,ls output changed to include quoting space characters in coreutils 8.25
+1365156,cached,Race condition when creating /var/log/sudo-io directory
+1365933,downloaded,The ls program can't be interrupted by a signal
+1370362,downloaded,ls -l /dev/disk/by-xxxx  produces unexpected output
+1374678,downloaded,sort fails to sort in right order
+1376801,downloaded,manpage lists wrong flags for 'echo' command
+1390462,downloaded,on 2016-10-31 command `date -d 'month ago'` does not return previous month
+1392210,downloaded,[aarch64]rpm install error for coreutils-common
+1396064,downloaded,'who' command has blank output
+1398913,downloaded,mkdir fails to label some directories when -p -Z options are used.
+1410086,cached,Race condition when creating /var/log/sudo-io directory
+1411403,downloaded,Coreutils not displaying thousands separator
+1421495,downloaded,undocumented df -m switch
+1439465,cached,timeout may kill the wrong process
+1444774,downloaded,heap overflow security issue in date(1) and touch(1)
+1444802,downloaded,coreutils shouldn't obsolete coreutils-single
+1446266,downloaded,[abrt] coreutils: __nanosleep_nocancel(): sleep killed by signal 11
+1446494,downloaded,coreutils conflicts with coreutils-single
+1457214,downloaded,coreutils-single doesn't provide all virtual provides that coreutils provides
+1463384,downloaded,[PATCH] Provide /bin/foo binaries in single subpackage
+1465935,downloaded,"Output resulted from sha256sum claims ""No such file or directory"", while the file in question is present."
+1470769,downloaded,unsafe localization of error() string after EIO in chroot
+1482445,downloaded,coredump in ptx
+1483938,downloaded,Own the %{_libexecdir}/coreutils dir
+1496905,downloaded,wc -l gives wrong line count for files with windows line breaks and single trailing CRNL
+1499625,downloaded,ln -sf does not update symlink if target is directory
+1504053,downloaded,Twenty commands related to permissions granting that should produce a message error.
+1511951,downloaded,df -l hangs on autofs automounted stale nfs mounts
+1520399,downloaded,/usr/bin/stat -c %N doesn't behave as expected
+1527074,downloaded,Execute permission “x” is not applied to an .sh file while it is granted successfully.
+1532285,cached,CVE-2017-18018 coreutils: race condition vulnerability in chown and chgrp [fedora-all]
+1537070,downloaded,Create coreutils sub-package that contains ln and doesn't depend on openssl-libs
+1544392,downloaded,du crashes on live directory
+1549199,cached,sudo hangs when configuring sudo-io
+1555079,downloaded,yacc source files missing from debugsource
+1560657,cached,sudo blocks in poll() for /dev/ptmx with iolog enabled
+1564541,downloaded,Sometimes when rebooting the date command initially returns an invalid time
+1577872,downloaded,"Apply upstream fixes for ""ls"" and ""date"""
+1582165,downloaded,"Enhancements – Accuracy, Documentation, Conventions, Basic units of measure"
+1585041,cached,Cannot start virt-manager as root when sudo-io plugin is used and ssh
+1591002,downloaded,User lost all groups?
+1591152,downloaded,Some ls commands aiming to produce identical results produce different outputs.
+1594812,downloaded,System language set and system default language mixed in an stderr output stream.
+1596183,downloaded,"Conversions' results from data-storage values displayed as 1024-blocks into values in bits, do not match real sizes."
+1598518,downloaded,coreutils: glibc about to add slightly incompatible renameat2 function
+1611211,downloaded,Man page scan results for coreutils
+1634045,downloaded,"bash built-in printf errors on float values with locales using ',' for radix character"
+1634200,downloaded,/bin/basename does not appear as provided by coreutils-single
+1635899,downloaded,CVE-2018-17942 coreutils: gnulib: heap-based buffer overflow in convert_to_decimal function in vasnprintf.c [fedora-all]
+1637531,downloaded,Correct form regarding part of the output
+1649774,downloaded,broken URL in install(1) man page
+1674156,downloaded,du missed out files and fails to count the size of a directory correctly
+1688740,downloaded,sha512sum(1) man page is badly formatted
+1705229,downloaded,sort -V - incorrect result
+1713901,downloaded,env LANG=en_US date has significantly changed output format
+1728986,downloaded,Avoid flashing text for broken links
+1739747,downloaded,error in displaying date -d 1982-01-01 because of TZ change from UTC+7.5 to UTC+8
+1764152,downloaded,Cannot run `ls -l` in docker container with new coreutils
+1783903,downloaded,Does coreutils really depend on ncurses?
+1800597,downloaded,Test fail of tests/misc/env-S.pl and tests/misc/tty
+1811038,downloaded,/usr/bin/mknod: cannot set permissions of '/dev/random': Operation not supported
+1830318,downloaded,Remove 256 colors from DIR_COLORS
+1861108,downloaded,RFE: make cp default to reflink=auto
+1869624,downloaded,coreutils: test -w broken
+1870385,downloaded,"date --date=""2019-03-10 02:00:00"" +""%s"" fails"
+1877625,downloaded,Two /dev/sda3 filesystems using 'df -h'?
+1882187,downloaded,multiple checksumming utilities output an extraneous leading backslash when processing filenames that have embedded newlines
+1883685,downloaded,[abrt] coreutils: set_program_name(): ls killed by SIGABRT
+1884264,downloaded,Missing color scheme in coreutils-common with F33 beta
+1914537,downloaded,`sort -n -u` does not work with IPv4 addresses
+1914737,downloaded,stat command does not show birth time (btime) entry in Fedora 33 (GNOME)
+1915055,cached,CVE-2021-23239 sudo: possible directory existence test due to race condition in sudoedit [fedora-all]
+1921246,downloaded,split can cause data corruption with --number=K/N construct
+1921249,downloaded,ls can crash when printing selinux context of unstatable files
+1921427,downloaded,"stat command shows ""UNKNOWN"" as Type for exFAT drive"
+1976187,cached,"tar exits with ""write error"" even though there is no error at all"
+2024672,cached,sessions kept open with use_pty and closed pty

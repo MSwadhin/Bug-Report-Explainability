@@ -1,0 +1,53 @@
+{
+  "bug_id": 1560657,
+  "bug_link_value": 1560657.0,
+  "bug_report": {
+    "id": 1560657,
+    "summary": "sudo blocks in poll() for /dev/ptmx with iolog enabled",
+    "status": "CLOSED",
+    "resolution": "ERRATA",
+    "severity": "high",
+    "priority": "urgent",
+    "component": [
+      "sudo"
+    ],
+    "description": "Description of problem:\n\nWhen running a command in sudo that has iolog enabled, there is a chance that after command termination, sudo (parent process of the command) will block in poll() waiting for a file descriptor of /dev/ptmx (master pty) being ready to be read from.\n\nSudo may also leave the command in Z (Zombie) state.\n\nHow reproducible:\nEasily, after few iterations of the Reproducer.\nOn some systems this is easier than others, I've been lucky with a KVM virtual machine.\n\n\nSteps to Reproduce:\n1. Enable iolog in sudoers, using visudo add:\n\nDefaults    iolog_dir=/var/log/sudo-io/%{user}, log_input, log_output, compress_io\n\n2. Make sure you have at least one user that can run sudo (root is enabled by default, you can use root).\n\n3. Run a command in sudo that prints long output to the terminal, you may not be lucky for the first time - I've added a loop:\n\n# while true; do sudo cat /var/log/messages; sleep .1; done\n\n4. Wait for the command to block.\n\nActual results:\nsudo blocks with the following backtrace:\n\n(gdb) \n#0  0x00007f425fa3aa20 in __poll_nocancel () at ../sysdeps/unix/syscall-template.S:81\n#1  0x00007f425ff1f675 in poll (__timeout=<optimized out>, __nfds=<optimized out>, __fds=<optimized out>) at /usr/include/bits/poll2.h:46\n#2  sudo_ev_scan_impl (base=base@entry=0x5564dfd55000, flags=flags@entry=0) at ./event_poll.c:155\n#3  0x00007f425ff18c9e in sudo_ev_loop_v1 (base=base@entry=0x5564dfd55000, flags=flags@entry=0) at ./event.c:302\n#4  0x00005564deec95ba in del_io_events (nonblocking=nonblocking@entry=false) at ./exec_pty.c:1045\n#5  0x00005564deecd142 in pty_close (cstat=cstat@entry=0x7ffecfa6e8e0) at ./exec_pty.c:895\n#6  0x00005564deec8917 in sudo_execute (details=details@entry=0x5564df0e1fa0 <command_details>, cstat=cstat@entry=0x7ffecfa6e8e0) at ./exec.c:537\n#7  0x00005564deed3222 in run_command (details=0x5564df0e1fa0 <command_details>) at ./sudo.c:1161\n#8  0x00005564deec589c in main (argc=<optimized out>, argv=<optimized out>, envp=<optimized out>) at ./sudo.c:311\n\n---\nlib/util/event_poll.c:\n\n151     } else {\n152         timeout = (flags & SUDO_EVLOOP_NONBLOCK) ? 0 : -1;\n153     }\n154 \n155     nready = poll(base->pfds, base->pfd_high + 1, timeout);\n156     sudo_debug_printf(SUDO_DEBUG_INFO, \"%s: %d fds ready\", __func__, nready);\n157     switch (nready) {\n\nIn our case:\n(gdb) print *base->pfds\n$2 = {fd = 14, events = 1, revents = 0}\n\n(gdb) info os files\n5063       sudo       14         /dev/ptmx \n\nExpected results:\nsudo does not block, terminates completely, leaves no zombies behind.\n\nAdditional info:\n\nThe problem appears to happen only when write buffer is non-empty, is being flushed and it's file descriptor becomes ready after pty_close() has been called, del_io_event is already called in blocking mode and so is sudo_ev_loop (exec_pty.c:1045).\n\nI was able to reproduce the issue in Fedora 27 and even Rawhide.",
+    "comments": [
+      "Created attachment 1413242\nThis patch prevents the blocking poll()\n\nI was able to avoid the blocking poll using this patch.",
+      "The problem appears to be that the write_callback() schedules a reader for the master PTY file descriptor after flushing the writing buffers. The subsequent poll() that happens with a negative timeout value (-1) makes it blocking forever.",
+      "Just yesterday, there was another beta version of sudo released (sudo-1.8.23b2) that contains a better fix. I couldn't reproduce the problem any more.\n\nThe patch is: https://bugzilla.sudo.ws/attachment.cgi?id=505&action=diff",
+      "*** Bug 1549199 has been marked as a duplicate of this bug. ***",
+      "Since the problem described in this bug report should be\nresolved in a recent advisory, it has been closed with a\nresolution of ERRATA.\n\nFor information on the advisory, and where to find the updated\nfiles, follow the link below.\n\nIf the solution does not work for you, open a new bug report.\n\nhttps://access.redhat.com/errata/RHEA-2018:3199"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Masum",
+      "root_cause": "sudo blocks in poll() waiting for a file descriptor of /dev/ptmx (master pty) to be ready to read from after command termination when iolog is enabled.",
+      "factual_evidence": "The description states: \"When running a command in sudo that has iolog enabled, there is a chance that after command termination, sudo (parent process of the command) will block in poll() waiting for a file descriptor of /dev/ptmx (master pty) being ready to be read from.\" The backtrace confirms the blocking call: `poll (__timeout=, __nfds=, __fds=)` at `../sysdeps/unix/syscall-template.S:81`.",
+      "conceptual_reasoning": "The issue suggests a race condition or improper cleanup sequence within sudo's event polling mechanism (`poll()`). Specifically, if the write buffer is flushing and the file descriptor becomes ready *after* `pty_close()` has been called, and `del_io_event` is already executing in blocking mode, the `poll()` call might hang indefinitely waiting for an event that has already been processed or closed, leading to a deadlock or hang.",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Enable iolog in sudoers, using visudo add: Defaults iolog_dir=/var/log/sudo-io/%{user}, log_input, log_output, compress_io\n2. Make sure you have at least one user that can run sudo (root is enabled by default, you can use root).\n3. Run a command in sudo that prints long output to the terminal, you may not be lucky for the first time - I've added a loop: # while true; do sudo cat /var/log/messages; sleep .1; done\n4. Wait for the command to block.",
+      "input_test_case": "Running a command in sudo that prints long output to the terminal, specifically the loop: # while true; do sudo cat /var/log/messages; sleep .1; done",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": true,
+      "steps_to_reproduce_available_original": true,
+      "is_bug_concurrent_original": 0
+    },
+    {
+      "source_file": "Mehreen",
+      "root_cause": "sudo blocks in poll() waiting for a file descriptor of /dev/ptmx (master pty) to be ready to read from after command termination when iolog is enabled.",
+      "factual_evidence": "The description states: \"When running a command in sudo that has iolog enabled, there is a chance that after command termination, sudo (parent process of the command) will block in poll() waiting for a file descriptor of /dev/ptmx (master pty) being ready to be read from.\" The backtrace confirms the blocking call: `poll (__timeout=, __nfds=, __fds=)` at `../sysdeps/unix/syscall-template.S:81`.",
+      "conceptual_reasoning": "The issue suggests a race condition or improper cleanup sequence within sudo's event polling mechanism (`poll()`). Specifically, if the write buffer is flushing and the file descriptor becomes ready *after* `pty_close()` has been called, and `del_io_event` is already executing in blocking mode, the `poll()` call might hang indefinitely waiting for an event that has already been processed or closed, leading to a deadlock or hang.",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Enable iolog in sudoers, using visudo add: Defaults iolog_dir=/var/log/sudo-io/%{user}, log_input, log_output, compress_io\n2. Make sure you have at least one user that can run sudo (root is enabled by default, you can use root).\n3. Run a command in sudo that prints long output to the terminal, you may not be lucky for the first time - I've added a loop: # while true; do sudo cat /var/log/messages; sleep .1; done\n4. Wait for the command to block.",
+      "input_test_case": "Running a command in sudo that prints long output to the terminal, specifically the loop: # while true; do sudo cat /var/log/messages; sleep .1; done",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": true,
+      "steps_to_reproduce_available_original": true,
+      "is_bug_concurrent_original": 0
+    }
+  ]
+}

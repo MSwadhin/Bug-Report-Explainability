@@ -1,0 +1,38 @@
+{
+  "bug_id": 1354078,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1354078,
+    "summary": "Error in PREIN scriptlet in rpm package coreutils",
+    "status": "CLOSED",
+    "resolution": "RAWHIDE",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Hi, I'm running fedora live and am getting an error when trying to install coreutils: \n\n[root@localhost liveuser]# dnf --installroot=/tmp --releasever=24 install coreutils\nLast metadata expiration check performed 0:02:08 ago on Sat Jul  9 03:58:19 2016.\nDependencies resolved.\n======================================================================================================================================================\n Package                             Arch                             Version                                  Repository                        Size\n======================================================================================================================================================\nInstalling:\n coreutils                           x86_64                           8.25-5.fc24                              fedora                           1.1 M\n\nTransaction Summary\n======================================================================================================================================================\nInstall  1 Package\n\nTotal download size: 1.1 M\nInstalled size: 5.3 M\nIs this ok [y/N]: y\nDownloading Packages:\ncoreutils-8.25-5.fc24.x86_64.rpm                                                                                      2.5 MB/s | 1.1 MB     00:00    \n------------------------------------------------------------------------------------------------------------------------------------------------------\nTotal                                                                                                                 704 kB/s | 1.1 MB     00:01     \nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\nerror: %prein(coreutils-8.25-5.fc24.x86_64) scriptlet failed, exit status 126\nError in PREIN scriptlet in rpm package coreutils\nError in PREIN scriptlet in rpm package coreutils\ncoreutils-8.25-5.fc24.x86_64 was supposed to be installed but is not!\n  Verifying   : coreutils-8.25-5.fc24.x86_64                                                                                                      1/1 \n\nFailed:\n  coreutils.x86_64 8.25-5.fc24                                                                                                                        \n\nComplete!\n\nI'd appreciate if you could please tell me if there's a dnf flag to enable scritlet output to the shell, atm I'm only seeing status 126 (Command invoked cannot execute)",
+    "comments": [
+      "disabled selinux, works fine now.",
+      "The %pre scriptlet is no longer necessary.  I forgot to remove it while removing the other shutils/textutils/fileutils migration code:\n\nhttp://pkgs.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=3b6df16a\n\nRemoving the %pre scriptlet completely will make the installation smooth even with SELinux running in the enforcing mode.",
+      "fixed in coreutils-8.25-12.fc25"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "root_cause": "The coreutils RPM package contained a %pre (PREIN) scriptlet that was no longer functionally necessary but had not been removed when other legacy migration code (from the old shutils/textutils/fileutils package split era) was cleaned up. When installing coreutils with SELinux running in enforcing mode (particularly during an --installroot install into a minimal chroot environment), the %pre scriptlet failed with exit status 126 (Command invoked cannot execute), causing the entire package installation to abort.",
+      "factual_evidence": "The reporter observed exit status 126 when installing coreutils-8.25-5.fc24 into an --installroot=/tmp target with SELinux enforcing. In Comment 1, the reporter confirmed that disabling SELinux allowed the installation to succeed, directly implicating SELinux enforcement as the trigger for the failure. In Comment 2, the assignee Kamil Dudka confirmed that the %pre scriptlet was a leftover from the old shutils/textutils/fileutils migration and was no longer necessary. The relevant packaging commit removing the scriptlet is referenced at: http://pkgs.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=3b6df16a. The fix was to remove the %pre scriptlet entirely, which eliminated the failure even when SELinux was running in enforcing mode.",
+      "conceptual_reasoning": "RPM %pre scriptlets are shell scripts executed before a package's files are installed on the system. When installing into a minimal --installroot chroot environment (as used for bootstrapping or container image creation), the chroot may not have all the binaries or SELinux contexts required for the scriptlet to execute successfully. Exit status 126 specifically means the command could not be executed, typically because the binary called by the scriptlet is either missing or denied execution permission. With SELinux in enforcing mode inside a minimal chroot, the script interpreter or commands invoked by the %pre scriptlet may have been blocked by SELinux policy, causing the exit status 126 error. Since the scriptlet was a historical artifact with no current functional purpose (it had been retained after the rest of the old migration code was removed), the correct fix was to remove it entirely rather than attempt to make it SELinux-compatible, ensuring clean installation in all environments including minimal chroots with SELinux enforcing.",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "Step 1: Boot a Fedora Live system with SELinux in enforcing mode.\nStep 2: Attempt to install coreutils into an --installroot target using dnf. \nStep 3: Observe that the %pre scriptlet fails with exit status 126 and the package installation aborts.",
+      "input_test_case": "dnf --installroot=/tmp --releasever=24 install coreutils\n \n Expected: coreutils installs successfully.\n Actual: error: %prein(coreutils-8.25-5.fc24.x86_64) scriptlet failed, exit status 126; package installation aborts.",
+      "is_bug_concurrent": 0,
+      "bug_or_not": "Bug",
+      "source_code_available_original": "Yes. The packaging fix commit removing the obsolete %pre scriptlet is referenced in Comment 2 at: http://pkgs.fedoraproject.org/cgit/rpms/coreutils.git/commit/?id=3b6df16a",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

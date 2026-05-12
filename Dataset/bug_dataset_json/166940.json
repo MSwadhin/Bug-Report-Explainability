@@ -1,0 +1,47 @@
+{
+  "bug_id": 166940,
+  "bug_link_value": 166940.0,
+  "bug_report": {
+    "id": 166940,
+    "summary": "sudo race condition - CAN-2005-1993",
+    "status": "CLOSED",
+    "resolution": "DUPLICATE",
+    "severity": "medium",
+    "priority": "medium",
+    "component": [
+      "sudo"
+    ],
+    "description": "A race condition bug was found in the way sudo handles pathnames. It is\npossible that a local user with limited sudo access could create\na race condition that would allow the execution of arbitrary commands as\nthe root user. The Common Vulnerabilities and Exposures project\n(cve.mitre.org) has assigned the name CAN-2005-1993 to this issue.\n\nSee https://rhn.redhat.com/errata/RHSA-2005-535.html\n\nThis effects all legacy distributions.",
+    "comments": [
+      "\n\n*** This bug has been marked as a duplicate of 162750 ***"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Masum",
+      "root_cause": "A race condition in how sudo handles pathnames.",
+      "factual_evidence": "The description states: \"A race condition bug was found in the way sudo handles pathnames. It is possible that a local user with limited sudo access could create a race condition that would allow the execution of arbitrary commands as the root user.\"",
+      "conceptual_reasoning": "A race condition occurs when the outcome of a process depends on the sequence or timing of uncontrollable events. In this case, the vulnerability likely arises because the path handling mechanism in sudo is susceptible to a timing attack, allowing an attacker to manipulate file paths or system state between checks, thereby executing unintended commands with elevated privileges.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 0,
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The bug is explicitly described as a \"race condition,\" which inherently involves timing dependencies and concurrent execution paths.",
+      "source_code_available_original": false,
+      "steps_to_reproduce_available_original": false,
+      "is_bug_concurrent_original": 1
+    },
+    {
+      "source_file": "Mehreen",
+      "root_cause": "A race condition in how sudo handles pathnames.",
+      "factual_evidence": "The description states: \"A race condition bug was found in the way sudo handles pathnames. It is possible that a local user with limited sudo access could create a race condition that would allow the execution of arbitrary commands as the root user.\"",
+      "conceptual_reasoning": "A race condition occurs when the outcome of a process depends on the sequence or timing of uncontrollable events. In this case, the vulnerability likely arises because the path handling mechanism in sudo is susceptible to a timing attack, allowing an attacker to manipulate file paths or system state between checks, thereby executing unintended commands with elevated privileges.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 0,
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The bug is explicitly described as a \"race condition,\" which inherently involves timing dependencies and concurrent execution paths.",
+      "source_code_available_original": false,
+      "steps_to_reproduce_available_original": false,
+      "is_bug_concurrent_original": 1
+    }
+  ]
+}

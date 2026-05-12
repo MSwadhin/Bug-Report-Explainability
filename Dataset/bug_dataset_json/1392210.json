@@ -1,0 +1,38 @@
+{
+  "bug_id": 1392210,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1392210,
+    "summary": "[aarch64]rpm install error for coreutils-common",
+    "status": "CLOSED",
+    "resolution": "DUPLICATE",
+    "severity": "high",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Created attachment 1217705\ndnf error output\n\nDescription of problem:\n\nUnable to dnf update coreutils-common\n\nVersion-Release number of selected component (if applicable):\n\n8.25-15.fc25\n\nHow reproducible:\n\n100%\n\nSteps to Reproduce:\n1. Try to upgrade coreutils-common by dnf\n2.\n3.\n\nActual results:\n\nError while installing\n\nExpected results:\n\nInstall without error\n\nAdditional info:\n\nSee attachment",
+    "comments": [
+      "Where did you download the package from?\n\nTry to install it directly from Koji:\n\n# dnf install http://arm.koji.fedoraproject.org/kojifiles/packages/coreutils/8.25/15.fc25/aarch64/coreutils-common-8.25-15.fc25.aarch64.rpm",
+      "Tried the above command, problem remains in the exactly same way.\n\nThe package was from standard Repo.\n\nA bit more information on the test bed:\n\nI was following this [tutorial](https://nmilosev.svbtle.com/termuxfedora-install-fedora-on-your-phone-with-termux) to get Fedora 25 aarch64 on my Android tablet.",
+      "Let me close this as duplicate of bug #1392208 so that we keep the information at a single place.  This does not seem to be a problem with the particular packages built for aarch64.  It seems to be a problem with the system where the packages are being installed.\n\n*** This bug has been marked as a duplicate of bug 1392208 ***"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "root_cause": "The RPM package installation fails because the underlying Android 6.0 kernel, enforced by the Android system's SELinux policy, prohibits the creation of hard links. When rpm attempts to install packages that contain hard-linked files (such as coreutils-common and unzip), the linkat() system call fails with EACCES (Permission denied), causing the installation to abort.",
+      "factual_evidence": "From the strace output attached to the parent Bug 1392208 (Comment 10), the failing syscall was identified as: linkat(AT_FDCWD, \"/usr/bin/unzip\", AT_FDCWD, \"/usr/bin/zipinfo;5823e075\", 0) = -1 EACCES (Permission denied) The reporter confirmed in Comment 11 that SELinux was disabled at the Fedora level, meaning the denial did not originate from Fedora's SELinux configuration. In Comment 14, the reporter identified the root cause as Android 6.0's SELinux enforcement at the kernel level, which blocks hard link creation, referencing a Stack Overflow discussion specific to Android M. The reporter further confirmed that the same setup on an Android 5.0 device succeeded without error. Manual hard link creation via ln also failed with the same error on the Android 6.0 device. In Comment 13, it was confirmed that coreutils-common and unzip fail specifically because they ship hard-linked binaries (unzip and zipinfo share the same inode), while packages without hard-linked files install successfully on the same device.",
+      "conceptual_reasoning": "RPM installs packages by first creating hardlinks as temporary placeholders (e.g., /usr/bin/zipinfo;5823e075) and then renaming them atomically to their final paths. This is a standard RPM installation mechanism for handling packages that contain hard-linked files. Android 6.0 (Marshmallow) introduced stricter SELinux policies at the kernel level that block the linkat() system call for user-space processes running in a proot environment. Since the Fedora installation was running inside a proot Android container, it was subject to the host Android kernel's security restrictions, not just Fedora's own SELinux policy. This is a limitation of the non-native environment, not a defect in the Fedora coreutils or rpm packages themselves.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "Step 1: Set up a Fedora 25 aarch64 environment inside a proot container running on an Android 6.0 device. \nStep 2: Attempt to install coreutils-common (or any package containing hard-linked files) using dnf or rpm. \nStep 3: Observe the installation failure with a cpio link or EACCES error.",
+      "input_test_case": "dnf install coreutils-common\n \n or equivalently\n \n rpm -i coreutils-common-8.25-15.fc25.aarch64.rpm\n \n Expected: Package installs successfully.\n Actual: Error unpacking rpm package; cpio: link error due to EACCES on hardlink creation.",
+      "is_bug_concurrent": 0,
+      "bug_or_not": "Bug",
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

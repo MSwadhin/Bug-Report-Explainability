@@ -1,0 +1,28 @@
+{
+  "bug_id": 1463384,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1463384,
+    "summary": "[PATCH] Provide /bin/foo binaries in single subpackage",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Signed-off-by: Igor Gnatenko <ignatenko@redhat.com>",
+    "comments": [
+      "Created attachment 1289765\nProvide /bin/foo binaries in single subpackage",
+      "I suspect that P\u00e1draig did not introduce these artificial provides intentionally while creating the coreutils-single subpackage.  As I understand it, all the packages requiring /bin/foo should be fixed instead of coreutils-single...\n\nP\u00e1draig, could you please review the proposed change?",
+      "Explicit provides for the binaries shouldn't be required, and were there for compat with packages that required the old /bin path before the /usr move.\nI.E. these provides are not specific to coreutils.\nNote the use of RemovePathPostfixes allows for implicit /usr/bin/... provides from both of the coreutils package variants.",
+      "Per comment #3 closing NOTABUG.  UsrMove was implemented in Fedora 17.  Packages that still require /bin/foo need to be fixed to require /usr/bin/foo instead."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "bug_or_not": "not a bug"
+    }
+  ]
+}

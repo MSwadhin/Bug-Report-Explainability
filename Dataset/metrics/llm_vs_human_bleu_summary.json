@@ -1,0 +1,80 @@
+{
+  "method": "Corpus BLEU per field/overall: Papineni et al. (2002) via NLTK corpus_bleu. Per-pair sentence BLEU: Chen & Cherry (2014) Method 4 smoothing via NLTK sentence_bleu.",
+  "input_rows": 186,
+  "unique_bugs_evaluated": 142,
+  "fields_evaluated": [
+    "root_cause",
+    "factual_evidence",
+    "conceptual_reasoning",
+    "steps_of_reproduction",
+    "input_test_case",
+    "why_concurrent"
+  ],
+  "pairs_scored": 852,
+  "per_field": {
+    "root_cause": {
+      "count": 142,
+      "valid_pairs": 74,
+      "bleu_1": 0.1232,
+      "bleu_2": 0.082,
+      "bleu_3": 0.0614,
+      "bleu_4": 0.0489,
+      "sent_bleu_4_mean": 0.0433,
+      "sent_bleu_4_std": 0.1166
+    },
+    "factual_evidence": {
+      "count": 142,
+      "valid_pairs": 65,
+      "bleu_1": 0.4169,
+      "bleu_2": 0.3359,
+      "bleu_3": 0.29,
+      "bleu_4": 0.2612,
+      "sent_bleu_4_mean": 0.1151,
+      "sent_bleu_4_std": 0.2342
+    },
+    "conceptual_reasoning": {
+      "count": 142,
+      "valid_pairs": 86,
+      "bleu_1": 0.0543,
+      "bleu_2": 0.0275,
+      "bleu_3": 0.0164,
+      "bleu_4": 0.0102,
+      "sent_bleu_4_mean": 0.0124,
+      "sent_bleu_4_std": 0.0318
+    },
+    "steps_of_reproduction": {
+      "count": 142,
+      "valid_pairs": 56,
+      "bleu_1": 0.3034,
+      "bleu_2": 0.2548,
+      "bleu_3": 0.2213,
+      "bleu_4": 0.196,
+      "sent_bleu_4_mean": 0.0838,
+      "sent_bleu_4_std": 0.1905
+    },
+    "input_test_case": {
+      "count": 142,
+      "valid_pairs": 52,
+      "bleu_1": 0.0961,
+      "bleu_2": 0.0808,
+      "bleu_3": 0.0722,
+      "bleu_4": 0.0663,
+      "sent_bleu_4_mean": 0.024,
+      "sent_bleu_4_std": 0.1107
+    },
+    "why_concurrent": {
+      "count": 142,
+      "valid_pairs": 30,
+      "bleu_1": 0.3082,
+      "bleu_2": 0.1954,
+      "bleu_3": 0.132,
+      "bleu_4": 0.0932,
+      "sent_bleu_4_mean": 0.0142,
+      "sent_bleu_4_std": 0.0497
+    }
+  },
+  "overall_bleu_1": 0.2099,
+  "overall_bleu_2": 0.1568,
+  "overall_bleu_3": 0.1289,
+  "overall_bleu_4": 0.1116
+}

@@ -1,0 +1,39 @@
+{
+  "bug_id": 921708,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 921708,
+    "summary": "Improve handling of cp --reflink=always when not supported by destination FS",
+    "status": "CLOSED",
+    "resolution": "WONTFIX",
+    "severity": "medium",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Created attachment 710155\nstrace output of cp --reflink=always source dest\n\nDescription of problem:\n\n$ stat source\n  File: `source'\n  Size: 172253    \tBlocks: 344        IO Block: 4096   regular file\nDevice: fd02h/64770d\tInode: 1704360     Links: 1\nAccess: (0644/-rw-r--r--)  Uid: ( 1002/ydroneaud)   Gid: ( 1002/ydroneaud)\nAccess: 2013-03-14 19:05:12.642541940 +0100\nModify: 2013-03-14 19:04:46.787541606 +0100\nChange: 2013-03-14 19:04:46.787541606 +0100\n Birth: -\n\n$ cp --reflink=always source dest\ncp: failed to clone `dest' from `source': Inappropriate ioctl for device\n\n$ stat dest\n  File: `dest'\n  Size: 0         \tBlocks: 0          IO Block: 4096   regular empty file\nDevice: fd02h/64770d\tInode: 1707547     Links: 1\nAccess: (0644/-rw-r--r--)  Uid: ( 1002/ydroneaud)   Gid: ( 1002/ydroneaud)\nAccess: 2013-03-14 19:07:06.493543407 +0100\nModify: 2013-03-14 19:07:06.493543407 +0100\nChange: 2013-03-14 19:07:06.493543407 +0100\n Birth: -\n\n\nExpected results:\n\nAs reflink are not supported on Ext4 filesystem, cp --reflink=always is expected to fail, but it must not create the file, and it must not leave an empty file.",
+    "comments": [
+      "Comment on attachment 710155\nstrace output of cp --reflink=always source dest\n\nMIME Type text/x-log => test/plain",
+      "Thanks for the report and suggestion, but this is a bit tricky thing. It is quite common that cp behaves this way in the case of many failures requested by the user. As actual copy process consists from many steps, many such failures end up with an empty destination file. In many cases you don't know if you fail before the attempt, so there is no perfect solution. \n\nIn this case, I can imagine a check if the reflink is supported by the destination filesystem (or generally by the system, as reflink always fail with ENOTSUP, when __linux__ is not defined). Then cp may exit with error earlier, before actually rewriting the destination file. Still, this is something for upstream discussion.",
+      "Some upstream notes on this:\nhttp://lists.gnu.org/archive/html/coreutils/2013-03/msg00056.html",
+      "Based on the above response of coreutils upstream, closing WONTFIX.\n\nPlease reiterate the discussion on the upstream mailing-list if necessary."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "root_cause": "The root cause is that cp --reflink=always in coreutils creates and opens the destination file before attempting the reflink (clone) operation via the FICLONE ioctl. When the ioctl fails because the destination filesystem does not support reflinking (returning EOPNOTSUPP or ENOTTY / \"Inappropriate ioctl for device\"), the cp command reports the error and exits with a non-zero status, but it does not clean up the destination file that was already created and opened. As a result, an empty destination file is left behind on the filesystem even though the copy operation failed entirely.",
+      "factual_evidence": "The reporter's stat dest output after the failed cp --reflink=always source dest command shows the destination file was created with Size: 0 and Blocks: 0, confirming an empty file was left on disk despite the error message cp: failed to clone 'dest' from 'source': Inappropriate ioctl for device. The strace output attached to the bug (attachment 710155) confirms that cp calls open() to create the destination file, then calls the FICLONE ioctl which returns -1 ENOTTY, and then closes both file descriptors and exits without calling unlink() to remove the empty destination file. The upstream discussion at http://lists.gnu.org/archive/html/coreutils/2013-03/msg00056.html confirmed the issue is real. A later independent report of the same issue was filed as upstream bug 56392 in 2022, with a fix eventually accepted that removes the empty destination file on failure, guarded by a check that the file was newly created and is still empty (to avoid data loss in cases where a partial clone may have been written).",
+      "conceptual_reasoning": "The cp utility's internal copy sequence works by first opening (creating) the destination file, then attempting to clone the source into it using the FICLONE ioctl (the Linux kernel interface for reflink/copy-on-write file cloning, supported by filesystems such as Btrfs and XFS but not ext3/ext4). If the ioctl succeeds, the destination file contains a full reflinked clone. If the ioctl fails (e.g., because the filesystem does not support COW cloning), cp reports the failure and returns an error. However, the file creation step (which happens before the ioctl attempt) is not rolled back. On POSIX systems, open(O_CREAT) creates the file immediately and independently of any subsequent write or ioctl operation. Since cp does not include cleanup logic to call unlink() on the newly created destination file when the reflink operation fails, an empty zero-byte file is stranded at the destination path. The expected behavior, as stated by the reporter, is that a failed cp --reflink=always should not leave any file at the destination. The reason this was not fixed at the time was the difficulty of safely generalizing the cleanup: in some partial-copy failure scenarios, removing the destination could lose data that was partially written, and upstream concluded there was no fully safe general solution. However, a restricted fix for the reflink-specific case (where the destination is guaranteed to be empty after an EOPNOTSUPP failure) was eventually accepted upstream in 2022.",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "Step 1: Create a non-empty source file on an ext3 or ext4 filesystem (which does not support reflinks). \nStep 2: Run cp --reflink=always source dest where the destination is on the same non-reflink-supporting filesystem. \nStep 3: Observe the error message and check whether a destination file was created.",
+      "input_test_case": "echo \"some data\" > source\n cp --reflink=always source dest\n stat dest\n \n Expected result: cp fails with an error, and dest does not exist (or if it existed before, is unchanged).\n Actual result: cp fails with cp: failed to clone 'dest' from 'source': Inappropriate ioctl for device, but dest exists as an empty zero-byte file.",
+      "is_bug_concurrent": 0,
+      "bug_or_not": "Bug",
+      "source_code_available_original": "Yes. The fix discussion references src/copy.c where the FICLONE ioctl is attempted and where the cleanup logic needed to be added. The upstream patch from 2013 proposed by Guangyu Sun adds an unlink() call conditional on (!return_val && *new_dst). The later upstream fix accepted in coreutils 9.x (bug 56391/56392, 2022) adds a more guarded version that only removes an empty newly-created destination file. The upstream mailing list discussion is at http://lists.gnu.org/archive/html/coreutils/2013-03/msg00056.html. The Fedora bug was closed WONTFIX in 2016 based on the upstream position at that tim",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

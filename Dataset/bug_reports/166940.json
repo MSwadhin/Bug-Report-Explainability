@@ -1,0 +1,15 @@
+{
+  "id": 166940,
+  "summary": "sudo race condition - CAN-2005-1993",
+  "status": "CLOSED",
+  "resolution": "DUPLICATE",
+  "severity": "medium",
+  "priority": "medium",
+  "component": [
+    "sudo"
+  ],
+  "description": "A race condition bug was found in the way sudo handles pathnames. It is\npossible that a local user with limited sudo access could create\na race condition that would allow the execution of arbitrary commands as\nthe root user. The Common Vulnerabilities and Exposures project\n(cve.mitre.org) has assigned the name CAN-2005-1993 to this issue.\n\nSee https://rhn.redhat.com/errata/RHSA-2005-535.html\n\nThis effects all legacy distributions.",
+  "comments": [
+    "\n\n*** This bug has been marked as a duplicate of 162750 ***"
+  ]
+}

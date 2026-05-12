@@ -1,0 +1,37 @@
+{
+  "bug_id": 1870385,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1870385,
+    "summary": "date --date=\"2019-03-10 02:00:00\" +\"%s\" fails",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Converting a date to seconds near daylight savings time start fails:\n\nblc@localhost /tmp>date --date=\"2019-03-10 01:23:45\" +\"%s\"\n1552209825\nblc@localhost /tmp>date --date=\"2019-03-10 02:23:45\" +\"%s\"\ndate: invalid date \u20182019-03-10 02:23:45\u2019\nblc@localhost /tmp>date --date=\"2019-03-10 03:23:45\" +\"%s\"\n1552213425\nblc@localhost /tmp>TZ=UTC date --date=\"2019-03-10 02:23:45\" +\"%s\"\n1552184625\n\nMy Time Zone is set to PDT (Los Angeles, United States)",
+    "comments": [
+      "This looks similar to a known issue of DST handling in date(1), previously reported as bug #1390462 and bug #1117519.",
+      "IMHO not even known issue - more not a bug - if during the day of DST change... it is listed in upstream FAQ - https://www.gnu.org/software/coreutils/faq/coreutils-faq.html#The-date-command-is-not-working-right_002e as the first item. When changing time forward in DST change, time switches from 2AM to 3AM instantly - thus 2:23:45 AM is invalid date in this day...",
+      "Good point.  If the specified date hits the DST time shift hole, it is really an invalid date, thus cannot be converted to seconds."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "The root cause appears to be improper handling of timestamps that fall within the transition gap where certain local times do not exist.",
+      "factual_evidence": "The report shows that 2019-03-10 02:23:45 is rejected as an invalid date while times just before and after it work correctly. Additionally, the same timestamp works when the timezone is set to UTC indicating the issue is tied to timezone-specific DST handling.",
+      "conceptual_reasoning": "During DST start, clocks skip forward making times in that skipped range invalid. Software that converts local time to seconds must account for these non-existent times or it may fail to parse them.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Run date --date=\"2019-03-10 01:23:45\" +\"%s\"\n2. Run date --date=\"2019-03-10 02:23:45\" +\"%s\"\n3. Run date --date=\"2019-03-10 03:23:45\" +\"%s\"\n4. Run TZ=UTC date --date=\"2019-03-10 02:23:45\" +\"%s\"",
+      "input_test_case": "2019-03-10 01:23:45\n2019-03-10 02:23:45 (problematic case)\n2019-03-10 03:23:45",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

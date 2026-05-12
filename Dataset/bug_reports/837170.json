@@ -1,0 +1,13 @@
+{
+  "id": 837170,
+  "summary": "The command executed by sudo may ocasionally enter into defunct state.",
+  "status": "CLOSED",
+  "resolution": "NOTABUG",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "sudo"
+  ],
+  "description": "Description of problem:\n\nThe command executed by sudo may ocasionally enter into defunct state.\n\nVersion-Release number of selected component (if applicable):\n\nRHEL6\n\nHow reproducible:\n\nocasionally\n\nSteps to Reproduce:\n\nMore information:\n1. We run the sudo in multiple threads simultaneously.\n\n2. Not only for sudo grep can result in such case. The following is another one.\n\n[root@lcm-siteA-n15-ext ~]#  ps -ef |grep smart\nroot      3275     1  0 Jun26 ?        00:00:00 /usr/sbin/smartd -q never\nlps       7254 16964  0 Jun26 ?        00:00:00 /bin/bash /opt/lps/current/resourcereport/check_disk_smart_status.sh\nroot      7263  7254  0 Jun26 ?        00:00:00 sudo /usr/sbin/smartctl -a -q silent /dev/sda3\nroot      7264  7263  0 Jun26 ?        00:00:00 [smartctl] <defunct>\nroot     16738 16585  0 14:13 pts/0    00:00:00 grep smart\n\n\nActual results:\n\nSome of sudo child process may run into defunct stat.\n\n\nExpected results:\n\nNo process should be in defunct state and sudo should return with success.\n\nAdditional info:",
+  "comments": []
+}

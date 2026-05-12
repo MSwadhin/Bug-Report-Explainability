@@ -1,0 +1,39 @@
+{
+  "bug_id": 1883685,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1883685,
+    "summary": "[abrt] coreutils: set_program_name(): ls killed by SIGABRT",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Version-Release number of selected component:\ncoreutils-8.32-4.fc32.1\n\nAdditional info:\nreporter:       libreport-2.13.1\nbacktrace_rating: 4\ncgroup:         0::/user.slice/user-1000.slice/user@1000.service/gnome-launched-jetbrains-clion.desktop-5260.scope\ncrash_function: set_program_name\nexecutable:     /usr/bin/ls\njournald_cursor: s=8a8972e773ef4bdfab632b9f0067ff55;i=31719c;b=3a58d25b20b74e82a5094a77754d6068;m=82ef059e5;t=5afb1e0bae5be;x=d27ca301779e33a9\nkernel:         5.8.8-200.fc32.x86_64\nrootdir:        /\nrunlevel:       N 5\ntype:           CCpp\nuid:            1000\n\nTruncated backtrace:\nThread no. 1 (1 frames)\n #2 set_program_name at ../lib/progname.c:56\n\nPotential duplicate: bug 1298736",
+    "comments": [
+      "Created attachment 1717652\nFile: backtrace",
+      "Created attachment 1717653\nFile: core_backtrace",
+      "Created attachment 1717654\nFile: cpuinfo",
+      "Created attachment 1717655\nFile: dso_list",
+      "Created attachment 1717656\nFile: environ"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "The crash is caused by set_program_name() being called with an invalid or empty argv0, leading to an abort during program initialization.",
+      "factual_evidence": "The stack trace clearly shows the crash at set_program_name(argv0=<optimized out>) immediately followed by SIGABRT in __GI_abort(). main() is called with argc = 0 which is abnormal for a normal program execution and indicates missing arguments.",
+      "conceptual_reasoning": "Many programs rely on argv[0] to determine the program name for logging and initialization. If it is missing or invalid, initialization routines may fail. If input validation is not enforced early, downstream functions like set_program_name() may assume valid arguments and abort when that assumption breaks.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Run /usr/bin/cat from an environment where the process is started without proper command-line arguments.",
+      "input_test_case": "implicit case is execution of cat with argc = 0 / missing argv[0]",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

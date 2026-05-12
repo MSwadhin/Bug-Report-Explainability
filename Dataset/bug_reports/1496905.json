@@ -1,0 +1,19 @@
+{
+  "id": 1496905,
+  "summary": "wc -l gives wrong line count for files with windows line breaks and single trailing CRNL",
+  "status": "CLOSED",
+  "resolution": "NOTABUG",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Created attachment 1332099\nnotepad.png\n\nDescription of problem:\nwc -l gives the wrong line count for files with windows line breaks and single trailing CRNL.\n\nThese are the contents of a file with which this can be tested:\n\njonas@cyberman:~$ hexdump test.txt\n0000000 6261 0d63 640a 6665 0a0d               \n000000a\njonas@cyberman:~$\n\nCheck notepad.png (attached) to see that this file shows up as 3 lines with a trailing empty line on Microsoft Windows. (which I suggest should be canonical on how to interpret Windows line breaks)\n\nThis is what wc -l says on this exact file:\n\njonas@cyberman:~$ wc -l test.txt\n2 test.txt\njonas@cyberman:~$\n\nVersion-Release number of selected component (if applicable):\ncoreutils-8.27-16.fc27.x86_64\n\nHow reproducible:\n100%\n\nSteps to Reproduce:\n1. Create above file with Windows line breaks\n2. Check it out in Notepad on Windows\n3. Try wc -l file.txt\n\nActual results:\nwc -l doesn't agree with Notepad.exe about how many lines this file has\n\nExpected results:\nwc -l prints out same line count as visible in Notepad.exe on Windows\n\nAdditional info:",
+  "comments": [
+    "Sorry, here is a less confusing hex dump output which shows the two \\r\\n sequences more clearly:\n\njonas@cyberman:~$ hexdump -b test.txt\n0000000 141 142 143 015 012 144 145 146 015 012                        \n000000a",
+    "Those two outputs of hexdump do not match with each other.  If you convert the sequence from comment #0 to octals, you get:\n\n142 141 015 143 144 012 146 145 012 015\n\nThe problem here is that 015 (CR) and 012 (LF) are not next to each other, so it cannot be recognized as a CR-LF sequence.  If I use the input from comment #1, I get the expected result:\n\n% for x in 141 142 143 015 012 144 145 146 015 012; do printf \"\\x$(printf \"%x\" $((0$x)))\"; done | hexdump -C\n00000000  61 62 63 0d 0a 64 65 66  0d 0a                    |abc..def..|\n0000000a\n\n% for x in 141 142 143 015 012 144 145 146 015 012; do printf \"\\x$(printf \"%x\" $((0$x)))\"; done | wc -l\n2\n\nPlease attach the exact input file you are giving to 'wc -l' on input and paste the exact result that you get out of 'wc -l'.",
+    "(In reply to Kamil Dudka from comment #2)\n> 142 141 015 143 144 012 146 145 012 015\n> \n> The problem here is that 015 (CR) and 012 (LF) are not next to each other,\n\nMoreover, the second sequence is LF-CR instead of CR-LF.",
+    "The hexdump in the initial bug description is misleading. Please only consider the hexdump in Comment 1 with the proper byte-wise format.\n\nThe file from Comment 1 does NOt yield the expected result for me:\n\njonas@cyberman:~$ hexdump -b test.txt\n0000000 141 142 143 015 012 144 145 146 015 012                        \n000000a\njonas@cyberman:~$ wc -l test.txt\n2 test.txt\njonas@cyberman:~$\n\nPlease note the expected result is 3(!) lines, because a trailing \\r\\n on Windows implies an additional trailing empty line (see also Notepad screenshot which clearly shows three lines).",
+    "(just to be super clear: a trailing \\n on Linux doesn't imply a following empty line because on Linux \\n just terminates the previous line as per POSIX: http://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap03.html#tag_03_206 However, on Windows \\r\\n appears to be always a true line break no matter if something follows or not.)"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "bug_id": 1877625,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1877625,
+    "summary": "Two /dev/sda3 filesystems using 'df -h'?",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "unspecified",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "I'm testing Fedora 33 on x86_64. Specifically, Fedora-Workstation-Live-x86_64-33-20200909.n.0.iso. The system was installed with Btrfs.\n\n'df -h' has a slightly unusual output. /dev/sda3 is listed twice:\n\n  $ df -h\n  Filesystem      Size  Used Avail Use% Mounted on\n  devtmpfs        1.9G     0  1.9G   0% /dev\n  tmpfs           1.9G     0  1.9G   0% /dev/shm\n  tmpfs           762M  1.8M  760M   1% /run\n  /dev/sda3        28G  7.2G   21G  26% /\n  /dev/sda3        28G  7.2G   21G  26% /home\n  tmpfs           1.9G   68K  1.9G   1% /tmp\n  /dev/sda2       976M  165M  745M  19% /boot\n  /dev/sda1       599M   21M  579M   4% /boot/efi\n  tmpfs           381M  140K  381M   1% /run/user/1000\n\nI believe the package is coreutils-8.32-12.fc33.x86_64.\n\n  $ dnf provides df\n  Last metadata expiration check: 0:04:21 ago on Wed 09 Sep 2020 10:23:55 PM EDT.\n  coreutils-8.32-12.fc33.x86_64 : A set of basic GNU tools commonly used in shell\n                              : scripts\n  Repo        : @System\n  Matched from:\n  Filename    : /usr/bin/df\n  ...\n\nMy apologies if this is now expected.",
+    "comments": [
+      "If any of them (or both) are btrfs subvolume(s) that use the same block device, this is completely expected.\n\nThis is how the output of `df -hT` looks like on my laptop:\n\n# df -hT      \nFilesystem               Type      Size  Used Avail Use% Mounted on\nnone                     tmpfs     7.8G  1.9M  7.8G   1% /run\nudev                     devtmpfs  7.8G     0  7.8G   0% /dev\ntmpfs                    tmpfs     7.8G  216M  7.6G   3% /dev/shm\n/dev/mapper/nbkamil-root btrfs     1.8T  1.4T  424G  77% /\n/dev/mapper/nbkamil-root btrfs     1.8T  1.4T  424G  77% /home/kdudka\n/dev/mapper/nbkamil-root btrfs     1.8T  1.4T  424G  77% /tmp\n/dev/mapper/nbkamil-root btrfs     1.8T  1.4T  424G  77% /var/cache\n/dev/mapper/nbkamil-root btrfs     1.8T  1.4T  424G  77% /var/tmp\n/dev/mapper/nbkamil-root btrfs     1.8T  1.4T  424G  77% /home/kdudka/.local/share/akonadi\n/dev/mapper/nbkamil-root btrfs     1.8T  1.4T  424G  77% /var/lib/libvirt/images\ntmpfs                    tmpfs     1.6G   56K  1.6G   1% /run/user/1000",
+      "Thanks Kamil.\n\nThe situation sounds like it is expected. I'm going to close the report."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "legacy_extra": "Not a Bug"
+    }
+  ]
+}

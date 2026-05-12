@@ -1,0 +1,16 @@
+{
+  "id": 1914737,
+  "summary": "stat command does not show birth time (btime) entry in Fedora 33 (GNOME)",
+  "status": "CLOSED",
+  "resolution": "NOTABUG",
+  "severity": "medium",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem:\nWhen in Fedora 33 (GNOME) using the terminal the stat command for file or directory, it shows \nit does not display birth time (btime).\n\n\nVersion-Release number of selected component (if applicable):\ncoreutils-8.32-12.fc33.x86_64\n\n\nHow reproducible:\nAlways: the issue is observed each time.\n\n\nSteps to Reproduce:\n1. Install Fedora 33 (GNOME) on the internal disk.\n2. Open Terminal and use stat command for file or directory.\n3. In Terminal there is no entry for \"Birth\" (btime).\n\n\nActual results:\nBirth time (btime) has no entry.\n\n\nExpected results:\nFedora 33 (GNOME) uses Btrfs as the file system by default. Btrfs supports birth time (btime) for files and directories, so there must also be a birth time (btime) entry per stat command.\n\n\nAdditional info:\ncoreutils 8.31 or later [1], stat command can display the birth time of a file or directory on file systems where it is stored.\n\n[1] https://lists.gnu.org/archive/html/coreutils-announce/2019-03/msg00000.html\n\n\nThe cause could be in Fedora 33 installer. That is, when users install Fedora 33 (GNOME) to the internal disk by default, a too small Btrfs filesystem is used, so the inodes size is too small. \n\nI'm not sure, it would be good if Fedora developers can check it more precisely what is the real cause.",
+  "comments": [
+    "It works just fine on my f33 VM:\n\nkdudka@f33 ~ % rpm -q coreutils\ncoreutils-8.32-12.fc33.x86_64\n\nkdudka@f33 ~ % df -hT /usr     \nFilesystem                  Type   Size  Used Avail Use% Mounted on\n/dev/mapper/fedora--vm-root btrfs   55G   16G   39G  28% /\n\nkdudka@f33 ~ % stat /usr       \n  File: /usr\n  Size: 100             Blocks: 0          IO Block: 4096   directory\nDevice: 20h/32d Inode: 1915        Links: 1\nAccess: (0755/drwxr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)\nContext: system_u:object_r:usr_t:s0\nAccess: 2021-01-11 07:20:55.352146787 +0100\nModify: 2020-11-02 11:52:28.924578654 +0100\nChange: 2020-11-02 11:52:28.924578654 +0100\n Birth: 2019-07-15 18:07:21.840684095 +0200\n\nCould you please attach the output of strace for the stat invocation?",
+    "It does work in Fedora 33, everything is correct. My mistake."
+  ]
+}

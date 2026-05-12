@@ -1,0 +1,29 @@
+{
+  "bug_id": 1582165,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1582165,
+    "summary": "Enhancements \u2013 Accuracy, Documentation, Conventions, Basic units of measure",
+    "status": "CLOSED",
+    "resolution": "WONTFIX",
+    "severity": "low",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Version-Release number of component: coreutils.x86_64 8.29-6.fc28 @updates\n\n1. Accuracy\n\nActual results: In terminal, outputs resulting from the execution of command:\n\u2013 'df -h' are specified at best with one digit accuracy.\n\nEnhancement: An accuracy with two digits (model 0.00 M) would be appropriate.\n\n2. Documentation\n\nActual results: Df tool displays sizes associated to data storage observing the notation (k, M, G, ...) while obviously outputs resulting from 'df' tends to indicate that actually, by default sizes associated to data storage are specified by observing the international standard ISO 80000 \u2013also known as IEC 80000\u2013 which sets the convention regarding binary prefixes (e.g. 1024 = 1 Ki = '1 kibi') in that field. But that is all a deduction.\n\n'man df' lacks valuable information related to that policy that required to be established in man page.\n\nEnhancement: above mentioned policy to be dully documented.\n\n3. Conventions\n\nActual results: Convention used regarding the signs '%' and Metric prefixes (k, M, G, ...)  attached along with data storage values \u2013made upon format (model 0%)\u2013 is the one that applies to American English and British English and others countries attached to the British crown. Nevertheless others countries' convention regarding values an units representation observe a format which introduces a space between values and units (here as model: 0 %).\n\nFurthermore readability of expressions displayed in such formats are not equal; model '0 %' is superior to '0%'.\n\nEnhancement: As expected model '0 %' is the one who fill higher purpose.\n\n4. Basic units of measure are missing (by policy, not as result of an issue)\n\nActual results: Basic units of measure are missing since only metric prefixes are displayed.\n\nEnhancement: Since unit prefixes illustrated here are in this context likely to indicate nothing else but multiples of the unit proper to digital information, characters 'b' or 'B' and their equivalents for others supported system languages must be considered to be part of the designation.\n\nAdditional info: Metric prefix is a unit prefix that precedes a basic unit of measure to indicate in that case a multiple of the unit.",
+    "comments": [
+      "Thanks for the suggestion!  Unfortunately, I do not think we can change the output format without breaking compatibility with existing scripts that use the current output format.\n\nIf you need to get more precise results, or results in any different format, I would suggest to run df _without_ the -h option and post-process the output of df by an awk script.\n\nI would also suggest to take further enhancement proposals to the upstream mailing list, which has wider audience and it is thus more appropriate to discuss such proposals:\n\nhttps://www.gnu.org/software/coreutils/coreutils.html#help",
+      "Is then expression 'df | awk '<pattern> {<action>}' /output-file' the right interpretation?",
+      "You can start with something like this:\n\n$ df | awk '{ if (NR > 1) printf(\"%-30s %8.2f GiB %8.2f GiB %8.2f GiB %7.2f %%   %s\\n\", $1, $2/(2**20), $3/(2**20), $4/(2**20), 100.0*$3/$2, $6) }'\n\n... which prints the following on my system:\n\nudev                               0.01 GiB     0.00 GiB     0.01 GiB    0.04 %   /dev\n/dev/mapper/kdudka--nb-root      458.93 GiB   341.97 GiB   115.16 GiB   74.51 %   / \ntmpfs                              1.55 GiB     0.00 GiB     1.55 GiB    0.07 %   /run\nshm                                7.77 GiB     0.04 GiB     7.74 GiB    0.47 %   /dev/shm\ncgroup_root                        0.01 GiB     0.00 GiB     0.01 GiB    0.00 %   /sys/fs/cgroup\n/dev/mapper/kdudka--nb-root      458.93 GiB   341.97 GiB   115.16 GiB   74.51 %   /home/kdudka\n/dev/mapper/kdudka--nb-root      458.93 GiB   341.97 GiB   115.16 GiB   74.51 %   /tmp\n/dev/mapper/kdudka--nb-root      458.93 GiB   341.97 GiB   115.16 GiB   74.51 %   /usr/portage\n/dev/mapper/kdudka--nb-root      458.93 GiB   341.97 GiB   115.16 GiB   74.51 %   /usr/src\n/dev/mapper/kdudka--nb-root      458.93 GiB   341.97 GiB   115.16 GiB   74.51 %   /var/cache\n/dev/mapper/kdudka--nb-root      458.93 GiB   341.97 GiB   115.16 GiB   74.51 %   /var/lib/docker\n/dev/mapper/kdudka--nb-root      458.93 GiB   341.97 GiB   115.16 GiB   74.51 %   /var/lib/libvirt\n/dev/mapper/kdudka--nb-root      458.93 GiB   341.97 GiB   115.16 GiB   74.51 %   /var/tmp\nnone                               7.77 GiB     0.00 GiB     7.77 GiB    0.00 %   /run/user/1024\n/dev/mapper/data                 916.77 GiB   390.83 GiB   479.35 GiB   42.63 %   /home/share",
+      "The less I can do is to start investigating how to use the awk tool starting at the GNU version of the AWK text processing utility 'man gawk', and figuring out the meaning of the above mentioned input command.",
+      "P\u00e1draig Brady suggested to use numfmt to format the numbers at upstream ML:\n\n$ df -B1 | numfmt --header --field=2-4 --to=iec --format %.2f\n\nhttps://lists.gnu.org/archive/html/coreutils/2018-05/msg00063.html"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "legacy_extra": "Not a Bug"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "bug_id": 1585041,
+  "bug_link_value": 1585041.0,
+  "bug_report": {
+    "id": 1585041,
+    "summary": "Cannot start virt-manager as root when sudo-io plugin is used and ssh",
+    "status": "CLOSED",
+    "resolution": "WONTFIX",
+    "severity": "medium",
+    "priority": "medium",
+    "component": [
+      "sudo"
+    ],
+    "description": "Description of problem:\n\nWhen configuring sudo-io to log output, trying to connect through ssh to spawn virt-manager after sudoing fails silently:\n\n$ ssh -YC local@vm-workstation75 'sudo XAUTHORITY=/home/$(whoami)/.Xauthority -iu root /usr/bin/virt-manager'\n$ echo $?\n0\n\n\nVersion-Release number of selected component (if applicable):\n\nUp to sudo-1.8.19p2-13.el7.x86_64 at least\n\n\nHow reproducible:\n\nAlways\n\n\nSteps to Reproduce:\n\n1. Create a local user in the wheel group and configure sudo with log_output and wheel sudoing without password\n\n  (kvmserver) # useradd -G wheel local\n  (kvmserver) # cat /etc/sudoers\n  ...\n  Defaults   log_output\n  %wheel  ALL=(ALL)       NOPASSWD: ALL\n\n2. Install virt-manager\n\n  (kvmserver) # yum -y install virt-manager\n\n3. SSH to start virt-manager after sudoing\n\n  (client) $ ssh -YC local@kvmserver 'sudo XAUTHORITY=/home/$(whoami)/.Xauthority -iu root /usr/bin/virt-manager'; echo $?\n  0\n\n\nActual results:\n\nvirt-manager is not spawned\n\nAdditional info:\n\n- Also reproduces on Fedora 27 (sudo-1.8.21p2-1.fc27.x86_64)\n- Starting \"virt-manager\" with \"--no-fork\" works:\n    $ ssh -YC local@vm-workstation75 'sudo XAUTHORITY=/home/$(whoami)/.Xauthority -iu root /usr/bin/virt-manager --no-fork'\n- Having an interactive session (before sudoing) works",
+    "comments": [
+      "It is not working correctly even on upstream version 1.8.23. [tested on rhel7.5]",
+      "Upstream tracker: https://bugzilla.sudo.ws/show_bug.cgi?id=838",
+      "Upstream:\nConfirmed on sudo 1.8.21p2 and 1.8.24b3 on fedora 26.\n\nI believe this is a race condition between when virt-manager forks and when the child process actually starts.  If the child opens the X11 connection before the parent virt-manager exits, ssh will keep the connection open even though the command has completed.  In the log_output case, the timing is different and sudo exits before the forked virt-manager has opened the X11 connection.\n\nYour best bet is to tell virt-manager not to fork to avoid the race.\n\nIt is also possible to reproduce the race without sudo by redirecting stdout to /dev/null:\n\nssh -YC local@kvmserver '/usr/bin/virt-manager >/dev/null'",
+      "Since the upstream won't be fixing this issue anytime soon I'm closing this bugzilla."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Masum",
+      "factual_evidence": "The bug occurs when trying to connect through ssh to spawn virt-manager after sudoing while using sudo-io to log output. The evidence is the failure described: \"When configuring sudo-io to log output, trying to connect through ssh to spawn virt-manager after sudoing fails silently\".",
+      "conceptual_reasoning": "The issue likely stems from how `sudo-io` interacts with the environment variables or process execution context when running graphical applications like `virt-manager` remotely via SSH, especially when root privileges are involved and logging is enabled. The failure to spawn suggests an environment setup or permission issue specific to this combination of tools.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Create a local user in the wheel group and configure sudo with log_output and wheel sudoing without password (e.g., useradd -G wheel local; cat /etc/sudoers ... Defaults log_output; %wheel ALL=(ALL) NOPASSWD: ALL).\n2. Install virt-manager (e.g., yum -y install virt-manager).\n3. SSH to start virt-manager after sudoing (e.g., ssh -YC local@kvmserver 'sudo XAUTHORITY=/home/$(whoami)/.Xauthority -iu root /usr/bin/virt-manager'; echo $?).",
+      "input_test_case": "ssh -YC local@vm-workstation75 'sudo XAUTHORITY=/home/$(whoami)/.Xauthority -iu root /usr/bin/virt-manager'",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": false,
+      "steps_to_reproduce_available_original": true,
+      "is_bug_concurrent_original": 0
+    },
+    {
+      "source_file": "Mehreen",
+      "factual_evidence": "The bug occurs when trying to connect through ssh to spawn virt-manager after sudoing while using sudo-io to log output. The evidence is the failure described: \"When configuring sudo-io to log output, trying to connect through ssh to spawn virt-manager after sudoing fails silently\".",
+      "conceptual_reasoning": "The issue likely stems from how `sudo-io` interacts with the environment variables or process execution context when running graphical applications like `virt-manager` remotely via SSH, especially when root privileges are involved and logging is enabled. The failure to spawn suggests an environment setup or permission issue specific to this combination of tools.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Create a local user in the wheel group and configure sudo with log_output and wheel sudoing without password (e.g., useradd -G wheel local; cat /etc/sudoers ... Defaults log_output; %wheel ALL=(ALL) NOPASSWD: ALL).\n2. Install virt-manager (e.g., yum -y install virt-manager).\n3. SSH to start virt-manager after sudoing (e.g., ssh -YC local@kvmserver 'sudo XAUTHORITY=/home/$(whoami)/.Xauthority -iu root /usr/bin/virt-manager'; echo $?).",
+      "input_test_case": "ssh -YC local@vm-workstation75 'sudo XAUTHORITY=/home/$(whoami)/.Xauthority -iu root /usr/bin/virt-manager'",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": false,
+      "steps_to_reproduce_available_original": true,
+      "is_bug_concurrent_original": 0
+    }
+  ]
+}

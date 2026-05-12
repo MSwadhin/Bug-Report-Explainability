@@ -1,0 +1,15 @@
+{
+  "id": 229189,
+  "summary": "CVE-2005-2475 TOCTOU issue in unzip",
+  "status": "CLOSED",
+  "resolution": "WONTFIX",
+  "severity": "low",
+  "priority": "medium",
+  "component": [
+    "unzip"
+  ],
+  "description": "Split for rhel3/2.1\n\n+++ This bug was initially created as a clone of Bug #164927 +++\n\nThis issue was posted to bugtraq by Imran Ghory\nhttp://marc.theaimsgroup.com/?l=bugtraq&m=112300046224117&w=2\n\n\nIf a malicious local user has write access to a directory in which a\ntarget user is using unzip to extract a file to then a\nTOCTOU bug can be exploited to change the permission of any file\nbelonging to that user.\n\nOn decompressing unzip copies the permissions from the compressed\n file to the uncompressed file. However there is a gap between the\nuncompressed file being written (and it's file handler being close)\nand the permissions of the file being changed.\n\nDuring this gap a malicious user can remove the decompressed file and\nreplace it with a hard-link to another file belonging to the user.\nunzip will then change the permissions on the  hard-linked file to be\nthe same as that of the compressed file.\n\nThe vulnerable line of code can be found on line 1160 of the file\nunix.c where chmod is used (rather than fchmod). unzip also use's\nchmod in a number of other places which may also be vulnerable to\nexploitation.",
+  "comments": [
+    "This flaw has been rated as having a low severity by the Red Hat Security\nResponse Team.  More information about this rating can be found here:\nhttp://www.redhat.com/security/updates/classification/\n\nThe risks associated with fixing this bug are greater than the low severity\nsecurity risk. We therefore currently have no plans to fix this flaw in Red Hat\nEnterprise Linux 2.1 which is in maintenance mode\n\nIf you believe this judgement to be in error, please reopen this bug with an\nappropriate comment."
+  ]
+}

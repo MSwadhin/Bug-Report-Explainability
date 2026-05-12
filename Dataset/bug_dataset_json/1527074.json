@@ -1,0 +1,28 @@
+{
+  "bug_id": 1527074,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1527074,
+    "summary": "Execute permission \u201cx\u201d is not applied to an .sh file while it is granted successfully.",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "low",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\nExecute permission \u201cx\u201d is not applied to an .sh file while it is granted successfully.\n\nVersion-Release number of selected component (if applicable):\nbash-4.4.12-12.fc27.x86_64\n\nHow reproducible: The .sh file has to be located on an external USB drive formatted with VFAT.\n\nUsed commands in terminal:\n[yk@_]$ chmod +x install.sh\n[yk@_]$ ls -l  install.sh\n-rw-r--r--. 1 yk yk 1415 12. 7. 14:21 install.sh\n[yk@_]$ mount|grep /dev/sdb1\n/dev/sdb1 on /run/media/yk/FEDORA-WS-L type vfat (rw,nosuid,nodev,relatime,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,showexec,utf8,flush,errors=remount-ro,uhelper=udisks2)\n\nActual results:\n[yk@_]$ ./install.sh\nbash: ./install.sh: Permission denied\n\nAs far as I understand from the above mentioned outputs, nothing seems to indicate that execute permission cannot be applied to the .sh file here. As noticeable the file-system is not mounted with a noexec option, so there is no need for \n$ sudo mount -o remount,exec /dev/sdb1\n\nExpected results:\nThe -sh file with the present characteristics to be executable from an USB drive formatted with VFAT.\n\nAdditional info:\nThought that very script can be executed by using the bash command.",
+    "comments": [
+      "Correction \u2013 Version-Release number of selected component:\ncoreutils-8.27-17.fc27.x86_64",
+      "The VFAT file system format cannot represent per-file executable bits.  You need to specify the appearance of executable bit globally while mounting the VFAT file system.  There is nothing that chmod could do about it.",
+      "Note that you can still execute (in this case interpret) the file by explicitly specifying the interpreter, e.g.:\n\n$ bash ./install.sh"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "bug_or_not": "not a bug",
+      "additional_notes": "Bug is marked as CLOSED NOTABUG, indicating this is expected behavior due to VFAT filesystem limitations, not a defect in coreutils"
+    }
+  ]
+}

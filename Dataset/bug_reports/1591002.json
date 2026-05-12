@@ -1,0 +1,16 @@
+{
+  "id": 1591002,
+  "summary": "User lost all groups?",
+  "status": "CLOSED",
+  "resolution": "DUPLICATE",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Description of problem:\n\nI had to logout from X11 session. After login I noticed lack of sound - pulseaudio gave me dummy output only. Other apps also behaved like I would be no one.\n\nChecked group access and got nothing:\n\n23:28 (3s) hrw@puchatek:~$ whoami; id\nhrw\nuid=1000(hrw) gid=1000(hrw) grupy=1000(hrw) kontekst=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023\n23:28 (0s) hrw@puchatek:~$ \n\nBut when asked for exact user I got full list:\n\n23:28 (3s) hrw@puchatek:~$ id hrw; sudo id hrw\nuid=1000(hrw) gid=1000(hrw) grupy=1000(hrw),10(wheel),11(cdrom),18(dialout),63(audio),100(users),135(mock),1001(vboxusers),986(wireshark),960(libvirt),1003(docker)\nuid=1000(hrw) gid=1000(hrw) grupy=1000(hrw),10(wheel),11(cdrom),18(dialout),63(audio),100(users),135(mock),1001(vboxusers),986(wireshark),960(libvirt),1003(docker)\n23:28 (0s) hrw@puchatek:~$ \n\nNot that helped...\n\nVersion-Release number of selected component (if applicable):\n\ncoreutils-8.29-7.fc28.x86_64\n\nHow reproducible:\n\nalways - each relogin I get no groups\n\nActual results:\n\n23:28 (3s) hrw@puchatek:~$ whoami; id; id hrw; sudo id hrw\nhrw\nuid=1000(hrw) gid=1000(hrw) grupy=1000(hrw) kontekst=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023\nuid=1000(hrw) gid=1000(hrw) grupy=1000(hrw),10(wheel),11(cdrom),18(dialout),63(audio),100(users),135(mock),1001(vboxusers),986(wireshark),960(libvirt),1003(docker)\nuid=1000(hrw) gid=1000(hrw) grupy=1000(hrw),10(wheel),11(cdrom),18(dialout),63(audio),100(users),135(mock),1001(vboxusers),986(wireshark),960(libvirt),1003(docker)\n23:28 (0s) hrw@puchatek:~$ \n\nExpected results:\n\n23:28 (3s) hrw@puchatek:~$ whoami; id\nhrw\nuid=1000(hrw) gid=1000(hrw) grupy=1000(hrw),10(wheel),11(cdrom),18(dialout),63(audio),100(users),135(mock),1001(vboxusers),986(wireshark),960(libvirt),1003(docker)\n23:28 (0s) hrw@puchatek:~$ \n\nAdditional info:\n\ncoreutils may be wrong package but had no idea where to report it and 'id' is there...",
+  "comments": [
+    "23:37 (0s) hrw@puchatek:~$ su hrw\nHas\u0142o: \n23:37 (0s) hrw@puchatek:~$ id\nuid=1000(hrw) gid=1000(hrw) grupy=1000(hrw),10(wheel),11(cdrom),18(dialout),63(audio),100(users),135(mock),960(libvirt),986(wireshark),1001(vboxusers),1003(docker) kontekst=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023",
+    "\n\n*** This bug has been marked as a duplicate of bug 1581495 ***"
+  ]
+}

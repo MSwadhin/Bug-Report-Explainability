@@ -1,0 +1,19 @@
+{
+  "id": 1728986,
+  "summary": "Avoid flashing text for broken links",
+  "status": "CLOSED",
+  "resolution": "ERRATA",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "This is with coreutils-8.31-2.fc30.x86_64\n\nWhen a link references non-existent file or directory, the `ls -l` shows the link target with red background and white flashing text in it. The flashing text has some issues:\na) it's quite distracting and even if I fix the link the terminal still shows it\n   flashing few lines above - I do not want to clear the terminal content,\n   because I need to see other text in there\nb) when the target link is long and you cannot copy it with mouse you need to\n   re-type it, thus read it. The flashing makes this quite depressing, when the\n   text is there, is not there, is there, is not there, is there,....\nc) I've been told, long time ago, that changing icons which try to warn about\n   something should not do that ad infinity, it's enough to flash like 10 times\n   and then stop flashing - that time it was for power consumption reasons; this\n   flashing text may (or may not) be a similar case\nd) it's enough to have the white text on a red background to have it highlighted\n   as an error, there's really no need for the awful flashing.\n\nThis flashing reminded me about all the advertising banners on the web sites, which also change their content (thus flash) all the time, which is very distracting when one wants to read the text of the page.\n\nCould you make it not flash, please?",
+  "comments": [
+    "I agree that it does not have to blink.  On the other hand, Fedora is not the only distribution that patches GNU coreutils to blink on broken symlinks.  For example Gentoo Linux uses a similar patch:\n\nhttps://github.com/mini-distribution/cross-core/blob/master/coreutils/030_all_coreutils-more-dir-colors.patch#L17\n\nAnyway, let's try to modify the patch such that it does not blink, as you suggest...",
+    "dist-git commit: https://src.fedoraproject.org/rpms/coreutils/c/07291932",
+    "Thanks a lot, I appreciate it.",
+    "FEDORA-2019-f5f47530f1 has been submitted as an update to Fedora 30. https://bodhi.fedoraproject.org/updates/FEDORA-2019-f5f47530f1",
+    "coreutils-8.31-5.fc30 has been pushed to the Fedora 30 testing repository. If problems still persist, please make note of it in this bug report.\nSee https://fedoraproject.org/wiki/QA:Updates_Testing for\ninstructions on how to install test updates.\nYou can provide feedback for this update here: https://bodhi.fedoraproject.org/updates/FEDORA-2019-f5f47530f1"
+  ]
+}

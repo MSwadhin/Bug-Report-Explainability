@@ -1,0 +1,19 @@
+{
+  "id": 1111722,
+  "summary": "hang at main menu, restoring hardware time and probing storage",
+  "status": "CLOSED",
+  "resolution": "DUPLICATE",
+  "severity": "unspecified",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Created attachment 910883\nscreenshot of hang\n\nDescription of problem: At the main hub I get an unrecoverable hang of the installer. Date & Time says Restoring hardware time, and Installation Destination shows probing storage...\n\n\nVersion-Release number of selected component (if applicable):\nanaconda-21.24-1.fc21.x86_64\nFedora-Live-Workstation-x86_64-rawhide-20140619.iso\n\nHow reproducible:\nAlways with this particular pre-existing configuration.\n\nSteps to Reproduce:\n1. Install Fedora 20 using Btrfs preset with custom install to leave free space.\n2. Boot Fedora 21 installer Fedora-Live-Workstation-x86_64-rawhide-20140619.iso\n3. Choose English as language.\n\nActual results:\nHang at the hub.\n\n\nExpected results:\nNo hang.\n\nAdditional info:\nThis is on UEFI in VirtualBox, previous Fedora 20 is a default (preset) Btrfs installation.",
+  "comments": [
+    "Created attachment 910884\nstorage.log",
+    "Created attachment 910885\nprogram.log",
+    "Created attachment 910886\nanaconda.log",
+    "Created attachment 910887\nifcfg.log",
+    "Created attachment 910888\njournal\n\njournalctl -b -l -o short-monotonic"
+  ]
+}

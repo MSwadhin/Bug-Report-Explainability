@@ -1,0 +1,13 @@
+{
+  "id": 1166570,
+  "summary": "mv on a hardlink issues unlink and causes file loss in case mv <a> <b> and mv <b> <a> race",
+  "status": "CLOSED",
+  "resolution": "ERRATA",
+  "severity": "high",
+  "priority": "unspecified",
+  "component": [
+    "coreutils"
+  ],
+  "description": "Since the problem described in this bug report should be\nresolved in a recent advisory, it has been closed with a\nresolution of ERRATA.\n\nFor information on the advisory, and where to find the updated\nfiles, follow the link below.\n\nIf the solution does not work for you, open a new bug report.\n\nhttps://rhn.redhat.com/errata/RHBA-2015-2160.html",
+  "comments": []
+}

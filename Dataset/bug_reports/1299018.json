@@ -1,0 +1,16 @@
+{
+  "id": 1299018,
+  "summary": "tar suffers race condition failure when simultaneous directory creates are attempted",
+  "status": "CLOSED",
+  "resolution": "WONTFIX",
+  "severity": "medium",
+  "priority": "medium",
+  "component": [
+    "tar"
+  ],
+  "description": "Description of problem:\n\ntar suffers from problems with race conditions in the case of directory creation due to the usual\n\n   if (not_exists(dir) && mkdir(dir))\n      fail\n\nlogic.\n\nFix was incorporated upstream with\n\nCommit: 9447e799ab5faa6e8be43de4000e1061e0879242 [9447e79]\nParents: 502abd93bd\nAuthor: Paul Eggert <eggert@cs.ucla.edu>\nDate: 16 October 2010 06:26:14 BST\nCommit Date: 16 October 2010 06:26:43 BST\n\ntar: use more-accurate diagnostic when intermediate mkdir fails\n\nWithout this change, if tar tried to extract a file A/B/C, noticed\nthat A/B didn't exist, attempted to mkdir A/B, and the mkdir\nfailed, it did not diagnose the mkdir failure, but simply reported\nthe failure to open A/B/C. This sometimes led to confusion\nbecause it wasn't clear what tar was trying to do, in particular\nthat tar tried to mkdir A/B. With this patch, tar issues two\ndiagnostics in this case: one for A/B and the other for A/B/C.\nProblem reported by Hauke Laging in\n<http://lists.gnu.org/archive/html/bug-tar/2010-10/msg00020.html>.\n* gnulib.modules: Remove faccessat.\n* src/extract.c (make_directories): New arg INTERDIR_MADE.\nDiagnose mkdir failure. Return 0 on success, nonzero on failure,\nas opposed to nonzero iff some directory was created. All callers\nchanged. Simplify the code when mkdir fails, by checking whether\nthe desired file exists unless errno==EEXIST: this is more robust.",
+  "comments": [
+    "Martin, there has been at least dozen of patches related to this TOCTOU, the\nmajor rewrite has IMO started by this patch:\n\n        commit 4bde4f39d08f000f7e63a832b08a2525c1262f84\n        Author:     Paul Eggert <eggert@cs.ucla.edu>\n        AuthorDate: Sat Sep 18 23:37:45 2010 -0700\n\n            tar: prefer openat-style functions\n\nhttp://git.savannah.gnu.org/cgit/tar.git/commit/?id=4bde4f39d08f000f\n\nBut that patch broke _a lot_ of assumptions, and people are still not sure\nthat the actual git HEAD of GNU tar is fixed after that \"major\" rewrite.\n\nBackporting all of this to 1.23 would mean unacceptable risk of issues.  So\nI'm not sure what exactly is the issue here:\n\n  - is it the TOCTOU in general?  Then I would rather prefer WONTFIX in this\n    case (as it is low severity) and suggest using RHEL7 -- should be in\n    better shape.  Note that GNU tar documentation says that 'tar' should be\n    run while there are no concurrent processes.\n\n  - or are there some issues we need to fix by referenced patch?  If yes,\n    please post reproducer/patch and we should try to discuss whether it is\n    good time to work on the fix (but note we are in product phase 2).\n\nThanks, Pavel",
+    "Thanks for the update."
+  ]
+}

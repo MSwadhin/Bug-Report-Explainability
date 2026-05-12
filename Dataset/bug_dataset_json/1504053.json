@@ -1,0 +1,29 @@
+{
+  "bug_id": 1504053,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1504053,
+    "summary": "Twenty commands related to permissions granting that should produce a message error.",
+    "status": "CLOSED",
+    "resolution": "NOTABUG",
+    "severity": "high",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\nCommand chmod allows generally to perform some granting rights commands with missing options, without producing any kind of message error.\n\nVersion-Release number of selected component (if applicable):\ncoreutils-8.27-6.fc26.x86_64\n\nHow reproducible:\nSteps to Reproduce:\n1. Open a terminal, log in as root and move to the folder containing the target file for testing purpose.\n\n2. Test at least one of the commands or all of them \u2013 It makes an over total of twenty commands that should produce a message error.\n\nAll the followings possible combinations are:\n# chmod [u, g, o, ugo, a, ugoa, ugao, uago, augo]+/-<no_value [r, w, x, X, s, t]> </file>\nwhich makes 18 combinations, and\n\n# chmod +/-<no_value [r, w, x, X, s, t]> </file>\nwhich makes a total of two combinations.\n\nExamples of such combinations:\n# chmod o- </file>\n# chmod + </file>\n# chmod ugao- </file>\nand so on.\n\nActual results:\nAll attempts will be validated without any notification from coreutils.\n\nExpected results:\nIt makes an over total of twenty commands that should produce a message error.\n\nAdditional info:\nIssues apply to current Centos (v. 7.4.1708) as well.",
+    "comments": [
+      "From the last knowledge I got from new attempts related to the current rapport issue, its title revealed to be far too optimistic regarding specifically the underestimated command numbers. Indeed following types of input are also validated by the function concerned:\n\n# chmod agogagagouugogogaauagooaguagoogu------------------\n# chmod agogagagouugogogaauagooaguaguououauggguoogu++++++++++++++++\n\nThis should be a raisonnable motivation to raise the Severity estimation \u2013currently High\u2013 in consequence.",
+      "When using the symbolic mode parameter, +/- specifies the set of permissions that should be added/removed.  If the set is empty, no permissions are added/removed.\n\nBased on which specification would you classify such input as invalid?",
+      "As empty sets indeed all the tests have been conducted, as explicitly noticeable in the examples as input. Of course as empty sets debug tests have to be conducted, which was aimed to be obvious from the report.",
+      "I do not understand how it answers my question from comment #2.  As I understand it, chmod works as documented.  If you ask chmod to add/remove nothing, it does nothing (successfully).  Nothing to fix here...",
+      "What is that behind such \"Kamil Dudka\"? Issue just need to be reported to your superior, to help us harder to understand \"I do not understand how it answers my question from comment #2.\" At least do put a real person who is also the right one for handling real issue tasks.\n\nThat was at least an input to be tested:\n# chmod agogagagouugogogaauagooaguaguououauggguoogu++++++++++++++++ </file>"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "bug_or_not": "not a bug"
+    }
+  ]
+}

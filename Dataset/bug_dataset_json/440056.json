@@ -1,0 +1,40 @@
+{
+  "bug_id": 440056,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 440056,
+    "summary": "cp preserve security context documentation inconsistencies",
+    "status": "CLOSED",
+    "resolution": "CURRENTRELEASE",
+    "severity": "low",
+    "priority": "low",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Description of problem:\n\nThere are several inconsistencies between documentation and behavior of cp\ncommand regarding security context preservation.\n\nVersion-Release number of selected component (if applicable):\ncoreutils-6.9-17.fc8\n\ncp-ing /etc/shadow with respective options give these results:\n\nsystem_u:object_r:unconfined_tmp_t:s0 /tmp/shadow-dpPR\nsystem_u:object_r:unconfined_tmp_t:s0 /tmp/shadow-p\nsystem_u:object_r:unconfined_tmp_t:s0 /tmp/shadow--preserve \nsystem_u:object_r:shadow_t:s0    /tmp/shadow--preserve=all\nsystem_u:object_r:shadow_t:s0    /tmp/shadow--preserve=context\nsystem_u:object_r:shadow_t:s0    /tmp/shadow-a\n\nman page and --help says option -a is the same as -dpPR\nbut it preserves security context too (should there be -cdpPR?)\n\nman page --preserve option description says:\n\n   preserve  the  specified  attributes  (default:  mode,ownership,timestamps)\n   AND security contexts, if possible additional attributes: links, all\n\nwhich sounds like security contexts are preserved too (but they are not)\nmoreover \"if possible attributes\" condition is somewhat confusing... and context\nattribute is not mentioned at all --- i suggest using something like this:\n\n   preserve  the  specified  attributes and security contexts, if possible\n   (default: mode,ownership,timestamps)\n   additional attributes: context, links, all\n   \noption -c is missing in the man page completely...",
+    "comments": [
+      "Thanks for report Petr,\ncould be easily duplicate of #197064 - as there are more things to complete in\nSELinux documentation of coreutils. But it is more specific, so I will keep it\nopened until it will get fixed(hopefully in next rawhide coreutils build). ",
+      "Most of things fixed in rawhide coreutils-6.10-18.fc9, unfortunately such\nchanges causes troubles with translations. Therefore the part with --preserve\nwas not used yet, will propose some changes to upstream later - so it could be\nfixed by documentation project afterwards.",
+      "And additionally, there is a bit difference between --preserve=context , -c,\n--preserve=all - those are trying to store security context - and when it is not\npossible, it will cause failure(you could check this easily by check on NFS\nmount which can't store contexts. Option -a will not cause the failure if\nstoring context is not possible. Anyway, this is undocumented (and intentional)\nbehaviour, so I think the addition of -c to -a set documentation is ok. In the\nversion for upstream it would be better to mention it. ",
+      "coreutils-6.9-18.fc8 has been pushed to the Fedora 8 stable repository.  If problems still persist, please make note of it in this bug report.",
+      "Closing CURRENTRELEASE ... it looks like automatic closing bot is lazy to do that. Fixed in coreutils-6.9-18.fc8."
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 4 - Suborno",
+      "root_cause": "The root cause is documentation inconsistency in the cp command's man page and --help output regarding SELinux security context preservation options, specifically inaccurate descriptions of options -a, -c, and --preserve behavior.",
+      "factual_evidence": "The reporter's description provides concrete evidence: \"man page and --help says option -a is the same as -dpPR but it preserves security context too\" and \"option -c is missing in the man page completely\". Comment 3 from maintainer Ondrej Vasik confirms: \"this is undocumented (and intentional) behaviour, so I think the addition of -c to -a set documentation is ok.\"",
+      "conceptual_reasoning": "SELinux security contexts are extended attributes that define mandatory access control policies. The cp command supports multiple flags for preserving file attributes during copy operations. When documentation inaccurately describes which options preserve security contexts and how they behave when context preservation fails (such as on NFS mounts that do not support contexts), administrators cannot reliably predict cp behavior in SELinux-enabled environments, potentially leading to security misconfigurations or unexpected copy failures.",
+      "source_code_available": 1,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "Step-1: Copy /etc/shadow using various cp command options: -dpPR, -p, --preserve, --preserve=all, --preserve=context, -a\nStep-2: Examine the security context of each resulting file in /tmp/shadow-* using ls -Z or similar command\nStep-3: Compare the observed security context preservation behavior against what the man page and --help documentation claim",
+      "input_test_case": "Input: /etc/shadow as source file, /tmp/shadow-* as destination paths \n Test options: -dpPR, -p, --preserve, --preserve=all, --preserve=context, -a",
+      "is_bug_concurrent": 0,
+      "bug_or_not": "Bug",
+      "source_code_available_original": "Yes, GNU coreutils source code is available upstream.",
+      "steps_to_reproduce_available_original": "Yes, partially.",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

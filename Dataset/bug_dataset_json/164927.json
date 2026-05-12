@@ -1,0 +1,55 @@
+{
+  "bug_id": 164927,
+  "bug_link_value": 164927.0,
+  "bug_report": {
+    "id": 164927,
+    "summary": "CVE-2005-2475 TOCTOU issue in unzip",
+    "status": "CLOSED",
+    "resolution": "ERRATA",
+    "severity": "low",
+    "priority": "medium",
+    "component": [
+      "unzip"
+    ],
+    "description": "This issue was posted to bugtraq by Imran Ghory\nhttp://marc.theaimsgroup.com/?l=bugtraq&m=112300046224117&w=2\n\n\nIf a malicious local user has write access to a directory in which a\ntarget user is using unzip to extract a file to then a\nTOCTOU bug can be exploited to change the permission of any file\nbelonging to that user.\n\nOn decompressing unzip copies the permissions from the compressed\n file to the uncompressed file. However there is a gap between the\nuncompressed file being written (and it's file handler being close)\nand the permissions of the file being changed.\n\nDuring this gap a malicious user can remove the decompressed file and\nreplace it with a hard-link to another file belonging to the user.\nunzip will then change the permissions on the  hard-linked file to be\nthe same as that of the compressed file.\n\nThe vulnerable line of code can be found on line 1160 of the file\nunix.c where chmod is used (rather than fchmod). unzip also use's\nchmod in a number of other places which may also be vulnerable to\nexploitation.",
+    "comments": [
+      "This issue should also affect RHEL2.1 and RHEL3",
+      "Patches are in cvs now (rhel4, rhel3, rhel2.1).",
+      "This request was evaluated by Red Hat Product Management for inclusion in a Red\nHat Enterprise Linux maintenance release.  Product Management has requested\nfurther review of this request by Red Hat Engineering, for potential\ninclusion in a Red Hat Enterprise Linux Update release for currently deployed\nproducts.  This request is not yet committed for inclusion in an Update\nrelease.",
+      "I put this bug to state modified - in the present fix there is a bug which\nshould be fixed and there is necessary to add bz to changelog. ",
+      "\nAn advisory has been issued which should help the problem\ndescribed in this bug report. This report is therefore being\nclosed with a resolution of ERRATA. For more information\non the solution and/or where to find the updated files,\nplease follow the link below. You may reopen this bug report\nif the solution does not work for you.\n\nhttp://rhn.redhat.com/errata/RHSA-2007-0203.html\n"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Masum",
+      "root_cause": "A Time-of-Check to Time-of-Use (TOCTOU) vulnerability exists in the unzip utility when it copies permissions from a compressed file to an uncompressed file.",
+      "factual_evidence": "The report states: \"On decompressing unzip copies the permissions from the compressed file to the uncompressed file. However there is a gap between the uncompressed file being written (and it's file handler being close) and the permissions of the file being changed. During this gap a malicious user can remove the decompressed file and replace it with a hard-link to another file belonging to the user. unzip will then change the permissions on the hard-linked file to be the same as that of the compressed file.\" It also points to the vulnerable line: \"The vulnerable line of code can be found on line 1160 of the file unix.c where chmod is used (rather than fchmod).\"",
+      "conceptual_reasoning": "The vulnerability arises because the process of setting file permissions (using `chmod`) happens after the file handle is closed, creating a race condition (TOCTOU). An attacker can exploit the time gap between the file being written/closed and the permissions being set by replacing the file with a hard link to a sensitive file, causing `unzip` to incorrectly change the permissions of the linked file.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. A malicious local user must have write access to a directory where a target user is using unzip to extract a file. 2. The attacker exploits the gap between the uncompressed file being written/closed and the permissions being changed. 3. The attacker removes the decompressed file and replaces it with a hard-link to another file belonging to the user. 4. unzip then changes the permissions on this hard-linked file.",
+      "input_test_case": "A compressed file containing permissions that can be exploited to change the permissions of another file belonging to the user.",
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The bug is a classic Time-of-Check to Time-of-Use (TOCTOU) race condition, which inherently requires concurrent or interleaved operations (the attacker's action happening during the gap in the program's execution).",
+      "source_code_available_original": false,
+      "steps_to_reproduce_available_original": true,
+      "is_bug_concurrent_original": 1
+    },
+    {
+      "source_file": "Mehreen",
+      "root_cause": "A Time-of-Check to Time-of-Use (TOCTOU) vulnerability exists in the unzip utility when it copies permissions from a compressed file to an uncompressed file.",
+      "factual_evidence": "The report states: \"On decompressing unzip copies the permissions from the compressed file to the uncompressed file. However there is a gap between the uncompressed file being written (and it's file handler being close) and the permissions of the file being changed. During this gap a malicious user can remove the decompressed file and replace it with a hard-link to another file belonging to the user. unzip will then change the permissions on the hard-linked file to be the same as that of the compressed file.\" It also points to the vulnerable line: \"The vulnerable line of code can be found on line 1160 of the file unix.c where chmod is used (rather than fchmod).\"",
+      "conceptual_reasoning": "The vulnerability arises because the process of setting file permissions (using `chmod`) happens after the file handle is closed, creating a race condition (TOCTOU). An attacker can exploit the time gap between the file being written/closed and the permissions being set by replacing the file with a hard link to a sensitive file, causing `unzip` to incorrectly change the permissions of the linked file.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. A malicious local user must have write access to a directory where a target user is using unzip to extract a file. 2. The attacker exploits the gap between the uncompressed file being written/closed and the permissions being changed. 3. The attacker removes the decompressed file and replaces it with a hard-link to another file belonging to the user. 4. unzip then changes the permissions on this hard-linked file.",
+      "input_test_case": "A compressed file containing permissions that can be exploited to change the permissions of another file belonging to the user.",
+      "is_bug_concurrent": 1,
+      "why_concurrent": "The bug is a classic Time-of-Check to Time-of-Use (TOCTOU) race condition, which inherently requires concurrent or interleaved operations (the attacker's action happening during the gap in the program's execution).",
+      "source_code_available_original": false,
+      "steps_to_reproduce_available_original": true,
+      "is_bug_concurrent_original": 1
+    }
+  ]
+}

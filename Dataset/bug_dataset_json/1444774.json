@@ -1,0 +1,39 @@
+{
+  "bug_id": 1444774,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1444774,
+    "summary": "heap overflow security issue in date(1) and touch(1)",
+    "status": "CLOSED",
+    "resolution": "ERRATA",
+    "severity": "urgent",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "Created attachment 1273560\nheap overflow mitigation\n\ncoreutils >= 8.25 (Fedora 24) has a nasty arbitrary heap write issue that I presume can be exploited to run arbitrary code as the user running date,\njust by setting a large TZ variable in the command line or in the environment.\n\nProposed fix attached.\n\nThis has not been discussed anywhere else yet.\n\nWould it be possible to assign an CVE if required, as I'm not familiar with that process.\n\nNote hwclock from the util-linux project recently moved to using parse_datetime from gnulib, but that is _not_ impacted as far as I can tell.",
+    "comments": [
+      "Thank you for contacting us, P\u00e1draig!  Could you please report the security issue to secalert@redhat.com and tell them about this BZ?\n\nThe Product Security team will take care of the CVE assignment.  Alternatively, I could report it on your behalf but, if you communicate with them directly, it can speedup the process.\n\nThanks in advance!",
+      "OK cool. Note security-response-team@redhat.com are on the CC for this bug, so I presume secalert@redhat.com is different. I'm attaching a slightly updated patch to make things clearer and remove a theoretical overflow.",
+      "Created attachment 1273643\nupdated mitigation",
+      "A quick audit of the parse_datetime uses in util-linux and ostree show their adjustments avoid the issue.\n\nAlso recutils uses parse_datetime directly but references an old version before the issue was introduced.",
+      "BTW touch(1) is also impacted"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "The root cause is an incorrect buffer size validation in save_abbr() in lib/time_rz.c which allows improper handling of large timezone abbreviation strings from the TZ environment variable leading to a heap buffer overflow.",
+      "factual_evidence": "The patch shows that the original logic performed unsafe arithmetic in the condition zone_size < tz->abbrs + ABBR_SIZE_MIN - zone_copy which could break when pointer differences and size types interact incorrectly. The fix introduces proper checks using zone_used and a SIZE_MAX overflow guard confirming the issue was due to unsafe size calculation and missing overflow protection.",
+      "conceptual_reasoning": "The bug comes from unsafe memory management where user-controlled input (TZ variable) influences buffer allocation and copying. Incorrect handling of pointer arithmetic and integer overflow leads to writing beyond allocated heap memory.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Set a very large TZ environment variable.\n2. Run a command such as date -d $(printf 'TZ=\"aaa%020daaaaaab%089d\"').",
+      "input_test_case": "A TZ string of around 120 bytes",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}

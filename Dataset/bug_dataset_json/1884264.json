@@ -1,0 +1,36 @@
+{
+  "bug_id": 1884264,
+  "bug_link_value": null,
+  "bug_report": {
+    "id": 1884264,
+    "summary": "Missing color scheme in coreutils-common with F33 beta",
+    "status": "CLOSED",
+    "resolution": "WONTFIX",
+    "severity": "medium",
+    "priority": "unspecified",
+    "component": [
+      "coreutils"
+    ],
+    "description": "When trying the LXDE spin of F33 beta I noticed that the ls command displays directory names in dark blue which makes them barely readable in virtual terminals with black background. In F32 and earlier a lighter blue was used in such cases. Other desktop environments may be affected, too.\n\nThe changed appearance is caused by the fact that file /etc/DIR_COLORS.256color\nis no longer provided by package coreutils-common in F33. Is that intended?",
+    "comments": [
+      "(In reply to Norbert Jurkeit from comment #0)\n> When trying the LXDE spin of F33 beta I noticed that the ls command displays\n> directory names in dark blue which makes them barely readable in virtual\n> terminals with black background.\n\nWhich terminal are you using?  Does it support configuring the color palette?\n\n> In F32 and earlier a lighter blue was used\n> in such cases. Other desktop environments may be affected, too.\n> \n> The changed appearance is caused by the fact that file\n> /etc/DIR_COLORS.256color\n> is no longer provided by package coreutils-common in F33. Is that intended?\n\nYes, see bug #1830318 for details.",
+      "In reply to Kamil Dudka from comment #1)\n> Which terminal are you using?  Does it support configuring the color palette?\n\nI'm using lxterminal which is the default for LXDE. It does support configuring the color palette, although I haven't paid much attention to this detail before.\n\n> Yes, see bug #1830318 for details.\n\nI understand. Obviously there is no solution with fits all use cases perfectly, but I just found out that lxterminal produces a usable appearance even without DIR_COLORS.256color if the palette setting is changed from default \"VGA\" to \"Tango\". Therefore it is okay for me to have this bug closed (although this makes it harder to be found by other users which might stumble over the same issue).\n\nThank you for the quick response.",
+      "Thank you for clarifying it!  I have proposed a Fedora 33 Release Note based on your experience:\n\n    https://pagure.io/fedora-docs/release-notes/issue/557"
+    ]
+  },
+  "human_annotations": [
+    {
+      "source_file": "Split 3 - Subarna",
+      "root_cause": "The root cause is the missing /etc/DIR_COLORS.256color file in F33 which previously defined color settings for commands like ls. This absence leads to darker default color behavior for directory names.",
+      "factual_evidence": "The report explicitly states that /etc/DIR_COLORS.256color is no longer provided in F33. It also mentions that earlier versions (F32 and before) used a lighter blue indicating a change tied to this missing file.",
+      "conceptual_reasoning": "The ls command relies on configuration files like DIR_COLORS to determine how file types are colored. When such configuration is missing, the system falls back to default color schemes which may not be optimized for visibility.",
+      "source_code_available": 0,
+      "steps_to_reproduce_available": 1,
+      "steps_of_reproduction": "1. Use the LXDE spin of F33 beta\n2. Run the ls command in a virtual terminal with black background",
+      "is_bug_concurrent": 0,
+      "source_code_available_original": "No",
+      "steps_to_reproduce_available_original": "Yes",
+      "is_bug_concurrent_original": "No"
+    }
+  ]
+}
