@@ -1,0 +1,17 @@
+model,rq,field_label,alignment_group,n
+GPT-OSS-120b,RQ1,Source Code Available,different,63
+GPT-OSS-120b,RQ1,Source Code Available,similar,211
+GPT-OSS-120b,RQ2,Input/Test Case Available,different,108
+GPT-OSS-120b,RQ2,Input/Test Case Available,similar,166
+GPT-OSS-120b,RQ2,Is Bug Concurrent,different,19
+GPT-OSS-120b,RQ2,Is Bug Concurrent,similar,255
+GPT-OSS-120b,RQ2,Steps to Reproduce Available,different,38
+GPT-OSS-120b,RQ2,Steps to Reproduce Available,similar,236
+Nemotron-3-Super,RQ1,Source Code Available,different,57
+Nemotron-3-Super,RQ1,Source Code Available,similar,217
+Nemotron-3-Super,RQ2,Input/Test Case Available,different,116
+Nemotron-3-Super,RQ2,Input/Test Case Available,similar,158
+Nemotron-3-Super,RQ2,Is Bug Concurrent,different,25
+Nemotron-3-Super,RQ2,Is Bug Concurrent,similar,249
+Nemotron-3-Super,RQ2,Steps to Reproduce Available,different,60
+Nemotron-3-Super,RQ2,Steps to Reproduce Available,similar,214

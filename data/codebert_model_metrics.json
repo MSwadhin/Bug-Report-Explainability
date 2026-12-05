@@ -1,0 +1,113 @@
+{
+  "model_name": "mrm8488/codebert-base-finetuned-detect-insecure-code",
+  "model_revision": "78b753c76bd0334482d9db595af64421c20da6df",
+  "device": "mps",
+  "n_train": 1640,
+  "n_validation": 0,
+  "n_test": 552,
+  "positive_class": "different",
+  "decision_threshold": 0.5,
+  "threshold_selection": "fixed_threshold_no_validation_split",
+  "split_protocol": "stratified_group_split_by_bug_id",
+  "binary_filter": {
+    "rows_before_binary_filter": 2192,
+    "rows_after_binary_filter": 2192,
+    "rows_removed_by_binary_filter": 0
+  },
+  "split_summary": {
+    "train": {
+      "rows": 1640,
+      "unique_bug_ids": 205,
+      "alignment_counts": {
+        "0": 1270,
+        "1": 370
+      },
+      "field_counts": {
+        "Input/Test Case Available": 410,
+        "Is Bug Concurrent": 410,
+        "Source Code Available": 410,
+        "Steps to Reproduce Available": 410
+      }
+    },
+    "validation": {
+      "rows": 0,
+      "unique_bug_ids": 0,
+      "alignment_counts": {},
+      "field_counts": {}
+    },
+    "test": {
+      "rows": 552,
+      "unique_bug_ids": 69,
+      "alignment_counts": {
+        "0": 436,
+        "1": 116
+      },
+      "field_counts": {
+        "Input/Test Case Available": 138,
+        "Is Bug Concurrent": 138,
+        "Source Code Available": 138,
+        "Steps to Reproduce Available": 138
+      }
+    }
+  },
+  "validation_f1_at_threshold": null,
+  "accuracy": 0.7645,
+  "precision": 0.4314,
+  "recall": 0.3793,
+  "f1": 0.4037,
+  "roc_auc": 0.6799,
+  "freeze_encoder": false,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.7868506095360783,
+      "validation_loss": 0.0,
+      "validation_threshold": 0.5,
+      "validation_accuracy": null,
+      "validation_f1": null
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.7059671987484141,
+      "validation_loss": 0.0,
+      "validation_threshold": 0.5,
+      "validation_accuracy": null,
+      "validation_f1": null
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.662431176624647,
+      "validation_loss": 0.0,
+      "validation_threshold": 0.5,
+      "validation_accuracy": null,
+      "validation_f1": null
+    }
+  ],
+  "classification_report": {
+    "similar": {
+      "precision": 0.84,
+      "recall": 0.8669724770642202,
+      "f1-score": 0.8532731376975169,
+      "support": 436
+    },
+    "different": {
+      "precision": 0.43137254901960786,
+      "recall": 0.3793103448275862,
+      "f1-score": 0.40366972477064217,
+      "support": 116
+    },
+    "accuracy": 0.7644927536231884,
+    "macro avg": {
+      "precision": 0.635686274509804,
+      "recall": 0.6231414109459033,
+      "f1-score": 0.6284714312340796,
+      "support": 552
+    },
+    "weighted avg": {
+      "precision": 0.7541290139244105,
+      "recall": 0.7644927536231884,
+      "f1-score": 0.7587912610679562,
+      "support": 552
+    }
+  }
+}

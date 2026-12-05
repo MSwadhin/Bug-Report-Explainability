@@ -1,0 +1,103 @@
+{
+  "primary_llm_inference": {
+    "endpoint": "/api/generate",
+    "stream": false,
+    "temperature": 0.1,
+    "num_ctx_override": null,
+    "report_fields": [
+      "summary",
+      "description",
+      "comments"
+    ],
+    "report_field_order": [
+      "summary",
+      "description",
+      "comments"
+    ],
+    "max_report_characters": 8000,
+    "models": [
+      {
+        "study_name": "GPT-OSS",
+        "ollama_tag": "gpt-oss:120b-cloud",
+        "ollama_manifest_id": "569662207105",
+        "parameters": 116829156672,
+        "context_tokens": 131072,
+        "quantization": "MXFP4"
+      },
+      {
+        "study_name": "Nemotron-3-Super",
+        "ollama_tag": "nemotron-3-super:cloud",
+        "ollama_manifest_id": "be3943c5a818",
+        "parameters": 120000000000,
+        "context_tokens": 262144,
+        "quantization": "NVFP4"
+      }
+    ]
+  },
+  "codebert": {
+    "checkpoint": "mrm8488/codebert-base-finetuned-detect-insecure-code",
+    "revision": "78b753c76bd0334482d9db595af64421c20da6df",
+    "report_fields": [
+      "summary",
+      "description",
+      "comments"
+    ],
+    "max_report_characters": 10000,
+    "input_template": "Annotation field: {field_label}. Research question: {rq}. Bug report: {report_text}",
+    "maximum_sequence_length": 256,
+    "train_fraction": 0.75,
+    "test_fraction": 0.25,
+    "validation_fraction": 0.0,
+    "group_column": "bug_id",
+    "stratification": "annotation_question_x_alignment_class",
+    "train_instances": 1640,
+    "test_instances": 552,
+    "train_unique_reports": 205,
+    "test_unique_reports": 69,
+    "epochs": 3,
+    "batch_size": 4,
+    "optimizer": "AdamW",
+    "learning_rate": 0.00002,
+    "weight_decay": 0.01,
+    "loss": "class_weighted_cross_entropy",
+    "class_weight_formula": "N / (2 * N_c)",
+    "scheduler": "linear_decay",
+    "warmup_fraction": 0.1,
+    "gradient_clip_max_norm": 1.0,
+    "decision_threshold": 0.5,
+    "seed": 42,
+    "freeze_encoder": false,
+    "dtype": "float32"
+  },
+  "attribution": {
+    "instances": 2192,
+    "lime": {
+      "samples_per_instance": 1000,
+      "representation": "bag_of_words",
+      "feature_limit": "all_available_local_features",
+      "seed": 42
+    },
+    "shap": {
+      "masker": "transformer_text_masker",
+      "explainer": "PartitionExplainer",
+      "maximum_evaluations_per_instance": 120
+    }
+  },
+  "perturbation": {
+    "scope": "source_llm_report_question_method",
+    "methods_kept_separate": true,
+    "removal_percentages": [
+      1,
+      5,
+      10,
+      20
+    ],
+    "eligible_token_regex": "[A-Za-z0-9_]+",
+    "minimum_token_length": 2,
+    "exclude_numeric_only": true,
+    "k_formula": "max(1, round(N * p / 100))",
+    "ranking": "descending_absolute_attribution",
+    "matching": "case_insensitive_whole_word",
+    "primary_percentage": 5
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "source_dataset": "data/study_dataset.csv",
+  "binary_fields": [
+    "Source Code Available",
+    "Steps to Reproduce Available",
+    "Input/Test Case Available",
+    "Is Bug Concurrent"
+  ],
+  "models": [
+    "GPT-OSS-120b",
+    "Nemotron-3-Super"
+  ],
+  "n_instances": 2192,
+  "label_counts": {
+    "similar": 1706,
+    "different": 486
+  },
+  "per_question_label_counts": [
+    {
+      "model": "GPT-OSS-120b",
+      "rq": "RQ1",
+      "field_label": "Source Code Available",
+      "alignment_group": "different",
+      "n": 63
+    },
+    {
+      "model": "GPT-OSS-120b",
+      "rq": "RQ1",
+      "field_label": "Source Code Available",
+      "alignment_group": "similar",
+      "n": 211
+    },
+    {
+      "model": "GPT-OSS-120b",
+      "rq": "RQ2",
+      "field_label": "Input/Test Case Available",
+      "alignment_group": "different",
+      "n": 108
+    },
+    {
+      "model": "GPT-OSS-120b",
+      "rq": "RQ2",
+      "field_label": "Input/Test Case Available",
+      "alignment_group": "similar",
+      "n": 166
+    },
+    {
+      "model": "GPT-OSS-120b",
+      "rq": "RQ2",
+      "field_label": "Is Bug Concurrent",
+      "alignment_group": "different",
+      "n": 19
+    },
+    {
+      "model": "GPT-OSS-120b",
+      "rq": "RQ2",
+      "field_label": "Is Bug Concurrent",
+      "alignment_group": "similar",
+      "n": 255
+    },
+    {
+      "model": "GPT-OSS-120b",
+      "rq": "RQ2",
+      "field_label": "Steps to Reproduce Available",
+      "alignment_group": "different",
+      "n": 38
+    },
+    {
+      "model": "GPT-OSS-120b",
+      "rq": "RQ2",
+      "field_label": "Steps to Reproduce Available",
+      "alignment_group": "similar",
+      "n": 236
+    },
+    {
+      "model": "Nemotron-3-Super",
+      "rq": "RQ1",
+      "field_label": "Source Code Available",
+      "alignment_group": "different",
+      "n": 57
+    },
+    {
+      "model": "Nemotron-3-Super",
+      "rq": "RQ1",
+      "field_label": "Source Code Available",
+      "alignment_group": "similar",
+      "n": 217
+    },
+    {
+      "model": "Nemotron-3-Super",
+      "rq": "RQ2",
+      "field_label": "Input/Test Case Available",
+      "alignment_group": "different",
+      "n": 116
+    },
+    {
+      "model": "Nemotron-3-Super",
+      "rq": "RQ2",
+      "field_label": "Input/Test Case Available",
+      "alignment_group": "similar",
+      "n": 158
+    },
+    {
+      "model": "Nemotron-3-Super",
+      "rq": "RQ2",
+      "field_label": "Is Bug Concurrent",
+      "alignment_group": "different",
+      "n": 25
+    },
+    {
+      "model": "Nemotron-3-Super",
+      "rq": "RQ2",
+      "field_label": "Is Bug Concurrent",
+      "alignment_group": "similar",
+      "n": 249
+    },
+    {
+      "model": "Nemotron-3-Super",
+      "rq": "RQ2",
+      "field_label": "Steps to Reproduce Available",
+      "alignment_group": "different",
+      "n": 60
+    },
+    {
+      "model": "Nemotron-3-Super",
+      "rq": "RQ2",
+      "field_label": "Steps to Reproduce Available",
+      "alignment_group": "similar",
+      "n": 214
+    }
+  ]
+}
